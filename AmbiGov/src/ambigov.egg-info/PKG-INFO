@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: ambigov
+Version: 0.1.0
+Requires-Python: >=3.9
+Requires-Dist: torch>=2.0.0
+Requires-Dist: transformers>=4.30.0
+Requires-Dist: spacy>=3.5.0
+Requires-Dist: pyyaml>=6.0
+Dynamic: requires-dist
+Dynamic: requires-python

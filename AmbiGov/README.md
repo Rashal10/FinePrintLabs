@@ -67,7 +67,7 @@ The model preserves 97% of dates while compressing documents to 58% of original 
 **After** (Grade 8):
 > Submit Form 1040-EZ by April 15, 2024. You can file for an extension under Section 6081.
 
-✓ Preserved: Form number, deadline, section reference, extension condition
+Preserved: Form number, deadline, section reference, extension condition
 
 ## Ablation Study
 

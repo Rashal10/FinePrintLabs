@@ -1,10 +1,9 @@
 import { start, ask, readFile, readPictures, UserError } from "./engine.js";
-import { $, $$, h, examples, plural, say, reveal, calm, utc, show, setLeaf } from "./dom.js";
+import { $, $$, h, examples, plural, say, reveal, calm, utc, show, setLeaf, bring, glide, smoothly, retitle } from "./dom.js";
 import { readView } from "./read.js";
 import { setUpLetter } from "./letter.js";
 
 export function setUpHome() {
-  window.speechSynthesis?.getVoices(); // browsers load the list in the background
   const home = $("#home"), desk = $("#desk"), note = $("#start-note"), file = $("#file"), camera = $("#camera"), dialog = $("#paste"), area = $("#paste-text");
   let busy = false, job = 0;
 
@@ -23,7 +22,9 @@ export function setUpHome() {
     desk.hidden = false;
     scrollTo(0, 0);
   });
-  const goHome = () => { job++; busy = false; window.speechSynthesis?.cancel(); $$("dialog[open]").forEach((d) => d.close()); return swap(() => { desk.hidden = true; desk.replaceChildren(); home.hidden = false; scrollTo(0, 0); }); };
+  const goHome = () => { job++; busy = false; $$("dialog[open]").forEach((d) => d.close()); return swap(() => { desk.hidden = true; desk.replaceChildren(); home.hidden = false; scrollTo(0, 0); }); };
+
+  const tell = (text, busy = false) => smoothly(note.parentElement, () => { note.textContent = text; note.classList.toggle("busy", busy); });
 
   const read = async (name, raw) => {
     const text = raw.replace(/\r\n?/g, "\n").trim();
@@ -36,20 +37,20 @@ export function setUpHome() {
     if (busy) return;
     busy = true;
     const mine = ++job;
-    note.textContent = "Opening your document. The first time takes a few seconds.";
+    tell("Opening your document. The first time takes a few seconds.", true);
     try {
       const scan = scanView(name, () => mine === job);
       const got = await get(scan.watch);
       if (mine !== job || !got) return;
       if (got.pictures) await scan.finish(got, (text) => read(name, text));
       else await read(name, got.text);
-      note.textContent = "";
+      tell("");
     } catch (error) {
       if (mine !== job) return;
       if (!desk.hidden) history.back();
       await goHome();
-      note.textContent = say(error, "Something went wrong and nothing was read. Reload the page and try again.");
-      note.scrollIntoView({ block: "center" });
+      tell(say(error, "Something went wrong and nothing was read. Reload the page and try again."));
+      bring(note);
     } finally {
       if (mine === job) busy = false;
     }
@@ -65,18 +66,22 @@ export function setUpHome() {
       h("div", { class: "scan band" }, stage, h("div", {}, h("label", { for: "scan-text" }, "The words in it"), area, doubts)));
     const watch = ({ canvas, box, text, share, page, pages }) => {
       if (!current()) return;
-      if (!shown) { shown = true; put(view, true); }
+      if (!shown) { shown = true; view.classList.add("opening"); put(view, true); }
       if (page !== pageNow) { pageNow = page; before = area.value ? area.value + "\n\n" : ""; }
       let frame = stage.children[page];
       if (!frame) { frame = h("div", { class: "frame" }, h("span", { class: "marker" })); while (stage.children.length < page) stage.append(h("div", { class: "frame" })); stage.append(frame); }
       if (pens[page] !== canvas) { $("canvas", frame)?.remove(); frame.prepend(canvas); pens[page] = canvas; }
       if (box) {
         const marker = $(".marker", frame), pc = (n, of) => (100 * n) / of + "%";
+        const was = marker.getBoundingClientRect(), old = frame.getBoundingClientRect();
         Object.assign(marker.style, { left: pc(box.x0, canvas.width), top: pc(box.y0, canvas.height), width: pc(box.x1 - box.x0, canvas.width), height: pc(box.y1 - box.y0, canvas.height) });
-        if (stage.scrollHeight > stage.clientHeight + 4) stage.scrollTop = marker.offsetTop + frame.offsetTop - stage.clientHeight / 3;
+        const now = marker.getBoundingClientRect(), slide = { x: was.left - old.left - (now.left - frame.getBoundingClientRect().left), y: was.top - old.top - (now.top - frame.getBoundingClientRect().top) };
+        // Only the position is animated: the browser can do that by itself while the reader keeps the page busy.
+        if (was.width && !calm.matches) marker.animate([{ transform: `translate(${slide.x}px, ${slide.y}px)` }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.3, 0, .1, 1)" });
+        if (stage.scrollHeight > stage.clientHeight + 4) stage.scrollTo({ top: marker.offsetTop + frame.offsetTop - stage.clientHeight / 3, behavior: calm.matches ? "instant" : "smooth" });
       }
       if (text !== undefined && text !== lastText) { lastText = text; area.value = before + text; area.scrollTop = area.scrollHeight; }
-      bar.style.width = (100 * (page + share)) / pages + "%";
+      bar.style.transform = `scaleX(${(page + share) / pages})`;
     };
     watch.stopped = () => !current();
     const finish = async (got, next) => {
@@ -84,19 +89,18 @@ export function setUpHome() {
       $$(".marker", stage).forEach((m) => { m.hidden = true; });
       area.value = got.text;
       area.readOnly = false;
-      stage.scrollTop = 0;
+      glide(stage, () => 0);
       area.scrollTop = 0;
-      bar.parentElement.hidden = true;
       const good = got.text.trim().length > 20 && got.sure > 60;
-      heading.textContent = good ? "Check the words" : "We couldn't read this well";
+      retitle(heading, good ? "Check the words" : "We couldn't read this well");
       info.textContent = good ? "Photos can be misread. Compare the dates and amounts with the picture, then fix anything that's wrong." : "Try a sharper photo in good light, with the page flat and the right way up.";
-      doubts.replaceChildren(...(got.unsure.length && good ? [h("p", {}, "Look at these first. We weren't sure:"), h("div", { class: "row" }, got.unsure.slice(0, 14).map((word) => h("button", { type: "button", onclick: () => {
+      smoothly(doubts, () => doubts.replaceChildren(...(got.unsure.length && good ? [h("p", {}, "Look at these first. We weren't sure:"), h("div", { class: "row" }, got.unsure.slice(0, 14).map((word) => h("button", { type: "button", onclick: () => {
         const at = area.value.indexOf(word);
         if (at < 0) return;
         area.focus();
         area.setSelectionRange(at, at + word.length);
         area.scrollTop = (area.scrollHeight * at) / area.value.length - area.clientHeight / 2;
-      } }, word)))] : []));
+      } }, word)))] : [])));
       const go = h("button", { type: "button", class: "primary", onclick: async () => {
         go.disabled = true;
         try { await next(area.value); } catch (error) { info.textContent = say(error, "Something went wrong. Reload the page and try again."); go.disabled = false; }
@@ -109,7 +113,7 @@ export function setUpHome() {
         busy = false;
         open(name, (watch) => readPictures([canvas], watch));
       } }, "Turn the photo");
-      actions.replaceChildren(...[go, turn, h("button", { type: "button", onclick: () => history.back() }, "Use another photo")].filter(Boolean));
+      smoothly(heading.parentElement, () => { bar.parentElement.hidden = true; actions.replaceChildren(...[go, turn, h("button", { type: "button", onclick: () => history.back() }, "Use another photo")].filter(Boolean)); });
       if (!good && !got.text.trim()) go.hidden = true;
       reveal(desk);
     };

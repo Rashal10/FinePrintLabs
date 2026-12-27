@@ -1,6 +1,7 @@
 // The footer: a page of fine print. A highlighter runs over it, and the marked words fly together into our name.
+// Pointing at the GitHub or the up button turns the same words into the GitHub logo or an arrow.
 // Moving over the letters pushes them aside. Holding pulls every word in, letting go blows them apart, and the dial locks them again.
-import { $, h } from "./dom.js";
+import { $, h, calm, glide } from "./dom.js";
 
 const YELLOW = "#ffd92e", DARK = "#191813";
 const INKS = ["#4d493b", YELLOW, "#fff6c2", "#ffc3b3", "#c9d5ff"]; // fine print, marked, touched, and the two other highlighter colours
@@ -9,14 +10,20 @@ const { PI, abs, cos, exp, floor, hypot, max, min, random, sin } = Math;
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
 export async function setUpFooter() {
-  const box = $("#swarm");
-  if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return; // the plain name stays
+  const box = $("#swarm"), up = $("#up"), github = $("#github");
+  let launch = () => {};
+  up.addEventListener("click", (e) => {
+    e.preventDefault();
+    launch();
+    glide(document.scrollingElement, () => 0).then(() => { if (scrollY < 5) $(".site .brand").focus({ preventScroll: true }); });
+  });
+  if (calm.matches) return; // the plain name stays
   await document.fonts.load("900 100px 'Schibsted Grotesk'");
   const canvas = h("canvas", { "aria-hidden": "true" }), button = h("button", { type: "button", "aria-label": "Scatter the letters" });
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  let width = 0, height = 0, scale = 1, words = [], dial, bands;
+  let width = 0, height = 0, scale = 1, words = [], dial, bands, spots = {}, wanted = "name", shape = "name", flying = false;
   let stage = "waiting", clock = 0, pulse = 9, shake = 0, seen = false, frame = 0, last = 0;
   const mouse = { x: -999, y: -999, vx: 0, vy: 0, held: 0, down: false };
 
@@ -49,8 +56,9 @@ export async function setUpFooter() {
     });
 
     // Fill the letters with short bars, like lines of tiny text.
-    const pixels = probe.getImageData(0, 0, width, height).data, pitch = max(2.6, size / 58), thick = pitch * 0.72;
-    const homes = [];
+    const pitch = max(2.6, size / 58), thick = pitch * 0.72;
+    const fill = () => {
+    const pixels = probe.getImageData(0, 0, width, height).data, homes = [];
     for (let y = pitch / 2; y < height; y += pitch) {
       const row = floor(y) * width;
       for (let x = 0; x < width; x++) {
@@ -66,6 +74,25 @@ export async function setUpFooter() {
         x = end;
       }
     }
+    return homes;
+    };
+    const homes = fill();
+
+    // The other two pictures, sized so that the same words fill them.
+    const picture = (path, box, tall) => {
+      let side = min(height, width) * 0.6, bars = [];
+      for (let i = 0; i < 2; i++) {
+        probe.setTransform(1, 0, 0, 1, 0, 0);
+        probe.clearRect(0, 0, width, height);
+        probe.setTransform(side / box, 0, 0, side / box, (width - side) / 2, (height - side) / 2);
+        probe.fill(path);
+        bars = fill();
+        if (i === 0) side = min(tall * min(height, width), side * Math.sqrt(homes.length / max(1, bars.length)));
+      }
+      probe.setTransform(1, 0, 0, 1, 0, 0);
+      return bars.sort(() => random() - 0.5);
+    };
+    spots = { github: picture(new Path2D($("path", github).getAttribute("d")), 16, 0.92), up: picture(new Path2D("M12 1L22 11.500H16.200V23H7.800V11.500H2Z"), 24, 0.96) };
 
     // Spread the same bars out as a page of fine print.
     for (let i = homes.length - 1; i > 0; i--) { const j = floor(random() * (i + 1)); [homes[i], homes[j]] = [homes[j], homes[i]]; }
@@ -75,10 +102,11 @@ export async function setUpFooter() {
     words = homes.map(([hx, hy, w]) => {
       const space = w * 0.45;
       if (px + w > width - edge - (row % 5 === 4 ? inside * 0.35 : 0) && row < rows - 1) { row++; px = edge; }
-      const word = { hx, hy, w, t: thick, px: px + w / 2, py: height * 0.07 + (row + 0.5) * gap, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, ink: PRINT, heat: 0, go: Infinity, far: hypot(hx - dial.x, hy - dial.y) / width };
+      const word = { hx, hy, w, nx: hx, ny: hy, nw: w, tw: w, t: thick, px: px + w / 2, py: height * 0.07 + (row + 0.5) * gap, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, ink: PRINT, heat: 0, go: Infinity, far: hypot(hx - dial.x, hy - dial.y) / width };
       word.x = word.px; word.y = word.py; px += w + space;
       return word;
     });
+    shape = "name"; dial.size = 1;
     bands = max(3, Math.round(height / 150));
     if (stage === "locked") for (const p of words) { p.x = p.hx; p.y = p.hy; p.ink = MARKED; p.go = 0; }
     else { stage = "waiting"; clock = 0; }
@@ -93,7 +121,21 @@ export async function setUpFooter() {
     return { x, y: ((band + 0.5) * height) / bands, band, back: band % 2 === 1 };
   }
 
+  /** Gives every word its place in another picture. */
+  function become(next) {
+    if (next === shape) return;
+    shape = next; dial.spin = 16;
+    const places = spots[next], cx = width / 2, cy = height / 2;
+    words.forEach((p, i) => {
+      if (places) [p.hx, p.hy, p.tw] = places[i % places.length]; else { p.hx = p.nx; p.hy = p.ny; p.tw = p.nw; }
+      p.vx += (cy - p.y) * 2.4 + (random() - 0.5) * 420; p.vy += (p.x - cx) * 1.1 + (random() - 0.5) * 420; // a swirl on the way
+      p.vy = max(-900, min(900, p.vy)); p.va = (random() - 0.5) * 16; p.go = clock + random() * 0.16;
+    });
+  }
+
   function blast(x, y, power) {
+    if (shape !== "name") become("name");
+    flying = false;
     stage = "loose"; clock = 0; shake = 7 * power; dial.spin = 26 * power;
     for (const p of words) {
       const dx = p.x - x, dy = p.y - y, d = hypot(dx, dy) + 12, push = ((420 + random() * 1100) * power) / (0.55 + d / 420), turn = random() * PI * 2;
@@ -105,6 +147,7 @@ export async function setUpFooter() {
   }
 
   function move(dt) {
+    if (stage === "locked") become(wanted);
     clock += dt; pulse += dt; shake *= exp(-9 * dt);
     if (stage === "waiting") return;
     const pen = stage === "marking" && penAt(clock), pull = mouse.down && stage !== "marking";
@@ -127,7 +170,7 @@ export async function setUpFooter() {
         if (stage === "loose") {
           p.vy += 620 * dt; const slow = exp(-1.1 * dt); p.vx *= slow; p.vy *= slow;
           if ((p.x < 0 && p.vx < 0) || (p.x > width && p.vx > 0)) p.vx *= -0.6;
-          if ((p.y < 0 && p.vy < 0) || (p.y > height - 4 && p.vy > 0)) { p.vy *= -0.5; p.vx *= 0.8; }
+          if ((!flying && p.y < 0 && p.vy < 0) || (p.y > height - 4 && p.vy > 0)) { p.vy *= -0.5; p.vx *= 0.8; }
         } else { const slow = exp(-5 * dt); p.vx *= slow; p.vy *= slow; }
         busy++;
       } else busy++;
@@ -139,10 +182,12 @@ export async function setUpFooter() {
           p.va += (random() - 0.5) * 50 * near * dt * 10; p.heat = max(p.heat, near * 1.3);
         }
       }
-      p.heat = max(0, p.heat - 1.9 * dt);
+      p.heat = max(0, p.heat - 1.9 * dt); p.w += (p.tw - p.w) * min(1, 9 * dt);
       p.x += p.vx * dt; p.y += p.vy * dt; p.a = (p.a + p.va * dt) % PI;
     }
     mouse.vx *= exp(-10 * dt); mouse.vy *= exp(-10 * dt);
+
+    dial.size += ((shape === "name" ? 1 : 0) - dial.size) * min(1, 11 * dt);
 
     // The dial spins while words are loose, then turns to its mark and locks.
     if (pull) dial.spin += 34 * dt;
@@ -151,7 +196,7 @@ export async function setUpFooter() {
     if (stage === "marking" || stage === "loose") dial.spin = max(dial.spin, 7);
     if (stage === "locked" && !pull) dial.spin -= sin(dial.turn) * 12 * dt; // swings back upright
     dial.turn += dial.spin * dt;
-    return busy > 0 || pulse < 1.4 || shake > 0.1 || abs(dial.spin) > 0.02 || abs(sin(dial.turn)) > 0.01 || words.some((p) => p.heat > 0);
+    return busy > 0 || pulse < 1.4 || shake > 0.1 || abs(dial.spin) > 0.02 || abs(sin(dial.turn)) > 0.01 || abs(dial.size - (shape === "name" ? 1 : 0)) > 0.01 || words.some((p) => p.heat > 0);
   }
 
   // --- drawing -----------------------------------------------------------------------------
@@ -180,7 +225,7 @@ export async function setUpFooter() {
   }
 
   function drawDial(sx, sy) {
-    const grow = stage === "marking" ? min(1, max(0, (clock - 0.3) / 0.5)) : 1, pop = 1 + 1.7 * (1 - grow) * grow, r = dial.r * grow * pop * (pulse < 0.3 ? 1 + 0.12 * (1 - pulse / 0.3) : 1);
+    const grow = stage === "marking" ? min(1, max(0, (clock - 0.3) / 0.5)) : 1, pop = 1 + 1.7 * (1 - grow) * grow, r = dial.r * dial.size * grow * pop * (pulse < 0.3 ? 1 + 0.12 * (1 - pulse / 0.3) : 1);
     if (r < 1) return;
     ctx.save();
     ctx.translate(dial.x + sx, dial.y + sy);
@@ -266,6 +311,21 @@ export async function setUpFooter() {
     if (e.pointerType === "touch") Object.assign(mouse, { x: -999, y: -999 });
     wake();
   });
+  for (const [link, name] of [[github, "github"], [up, "up"]]) {
+    const turn = (to) => { wanted = to; wake(); };
+    link.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") turn(name); });
+    link.addEventListener("pointerleave", () => { if (document.activeElement !== link || !link.matches(":focus-visible")) turn("name"); });
+    link.addEventListener("focus", () => { if (link.matches(":focus-visible")) turn(name); });
+    link.addEventListener("blur", () => turn("name"));
+  }
+  launch = () => { // the arrow takes off with the page
+    wanted = "name";
+    if (stage !== "locked") return;
+    blast(width / 2, height * 1.5, 0.5);
+    flying = true;
+    for (const p of words) { p.vx = (random() - 0.5) * 260; p.vy = -700 - random() * 1300; p.ink = MARKED; p.go += 0.4; }
+    wake();
+  };
   let scrolled = scrollY;
   addEventListener("scroll", () => { // scrolling turns the dial
     if (stage === "locked" && seen) { dial.spin = max(-14, min(14, dial.spin + (scrollY - scrolled) * 0.05)); wake(); }

@@ -3,6 +3,59 @@ import { UserError } from "./engine.js";
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+export const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const still = () => calm.matches || document.hidden;
+
+/** Scrolls a box, or the whole page, gently. `where` is asked again on every frame, so the page may grow meanwhile. Any scroll by the visitor stops it. */
+const gliding = new Map();
+export function glide(box, where) {
+  const page = box === document.scrollingElement, from = box.scrollTop;
+  const goal = () => Math.max(0, Math.min(where(), box.scrollHeight - box.clientHeight));
+  gliding.get(box)?.();
+  if (still()) { box.scrollTop = where(); return Promise.resolve(); }
+  return new Promise((done) => {
+    const time = Math.min(1050, 420 + Math.abs(goal() - from) * 0.45), began = performance.now(), listen = page ? window : box, events = ["wheel", "touchstart", "keydown"];
+    let frame;
+    const stop = () => { cancelAnimationFrame(frame); events.forEach((e) => listen.removeEventListener(e, stop)); gliding.delete(box); done(); };
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, now - began) / time), eased = (1 - Math.cos(Math.PI * t)) / 2;
+      box.scrollTo({ top: from + (goal() - from) * eased, behavior: "instant" });
+      if (t < 1) frame = requestAnimationFrame(step); else stop();
+    };
+    events.forEach((e) => listen.addEventListener(e, stop, { passive: true }));
+    gliding.set(box, Object.assign(stop, { goal }));
+    frame = requestAnimationFrame(step);
+  });
+}
+
+/** Makes a change inside a box and lets the box grow or shrink to its new height, so nothing below it jumps. */
+const resizing = new WeakMap();
+export function smoothly(box, change, time = 420) {
+  if (still()) { resizing.get(box)?.cancel(); return change(); }
+  const most = innerHeight * 1.3, from = Math.min(box.getBoundingClientRect().height, most);
+  resizing.get(box)?.cancel();
+  change();
+  const to = Math.min(box.getBoundingClientRect().height, most);
+  if (Math.abs(to - from) < 2) return;
+  resizing.set(box, box.animate([{ height: from + "px", overflow: "clip" }, { height: to + "px", overflow: "clip" }], { duration: time, easing: "cubic-bezier(.3, 0, .1, 1)" }));
+}
+/** Folds a box away, then empties it. */
+export function fold(box) {
+  if (!box.firstChild) return;
+  resizing.get(box)?.cancel();
+  if (still()) { box.replaceChildren(); return; }
+  const folding = box.animate([{ height: Math.min(box.getBoundingClientRect().height, innerHeight * 1.3) + "px", overflow: "clip", opacity: 1 }, { opacity: 0, offset: 0.6 }, { height: "0px", overflow: "clip", opacity: 0 }], { duration: 300, easing: "ease-in-out", fill: "forwards" });
+  resizing.set(box, folding);
+  folding.finished.then(() => { box.replaceChildren(); folding.cancel(); }, () => {});
+}
+/** New words in the same place fade in. */
+export function retitle(node, text) {
+  if (node.textContent === text) return;
+  const first = !node.textContent;
+  node.textContent = text;
+  if (!first && !still()) node.animate([{ opacity: 0, translate: "0 .35rem" }, { opacity: 1, translate: "0" }], { duration: 320, easing: "ease-out" });
+}
+
 // Builds elements from plain text only, so nothing in a pasted document can run as code.
 export function h(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -53,13 +106,20 @@ export function point(root, id) {
   });
   $$(".paper", root).forEach((paper) => {
     const mark = $("mark.on", paper);
-    if (mark && paper.scrollHeight > paper.clientHeight + 1) paper.scrollTop += mark.getBoundingClientRect().top - paper.getBoundingClientRect().top - paper.clientHeight / 3;
+    if (mark && paper.scrollHeight > paper.clientHeight + 1) { const top = paper.scrollTop + mark.getBoundingClientRect().top - paper.getBoundingClientRect().top - paper.clientHeight / 3; glide(paper, () => top); }
   });
   return first;
 }
 
-export const inView = (node) => { const r = node.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };
-export const bring = (node) => { if (node && !inView(node)) node.scrollIntoView({ block: "center" }); };
+/** Scrolls the page to something, unless it is already in view. */
+export function bring(node) {
+  if (!node) return;
+  const paper = node.closest(".paper"), moving = paper && paper !== node && gliding.get(paper), shift = moving ? paper.scrollTop - moving.goal() : 0; // the paper itself may still be scrolling
+  const page = document.scrollingElement, box = node.getBoundingClientRect(), top = box.top + shift;
+  if (top >= 0 && top + box.height <= innerHeight) return;
+  const goal = page.scrollTop + top - Math.max(24, (innerHeight - box.height) / 2);
+  glide(page, () => goal);
+}
 
 // The sentence or line around a span, with the span marked.
 export function quoted(text, span, tone) {
@@ -75,6 +135,7 @@ export function quoted(text, span, tone) {
 
 export function copyButton(label, text) {
   const button = h("button", { type: "button", onclick: async () => {
+    button.style.minWidth = button.offsetWidth + "px"; // the row must not shift when the label changes
     try {
       await navigator.clipboard.writeText(text());
       button.textContent = "Copied";
@@ -117,7 +178,6 @@ export function icon(name) {
   return svg;
 }
 
-export const calm = matchMedia("(prefers-reduced-motion: reduce)");
 export const later = (ms) => new Promise((done) => setTimeout(done, ms));
 export const utc = (iso) => new Date(iso + "T00:00:00Z");
 export const show = (iso, options) => new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(utc(iso));

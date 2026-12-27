@@ -1,6 +1,6 @@
 // The result of reading one document.
 import { ask } from "./engine.js";
-import { $, $$, h, icon, chars, plural, paint, point, bring, quoted, calm, utc, show, isoDate, today, setLeaf } from "./dom.js";
+import { $, $$, h, icon, chars, plural, paint, point, bring, quoted, calm, utc, show, isoDate, today, setLeaf, smoothly, retitle } from "./dom.js";
 import { replies, openReply } from "./reply.js";
 
 const TRAP_ICONS = {
@@ -19,7 +19,8 @@ function away(iso) {
 function deadline(item, text, id, pick, changed) {
   const leaf = h("div", { class: "leaf blank", "aria-hidden": "true" }), due = h("p", { class: "due", role: "status" });
   const entry = { date: null, item };
-  const set = (iso) => {
+  const set = (iso) => (li.isConnected ? smoothly(li, () => put(iso)) : put(iso));
+  const put = (iso) => {
     entry.date = iso;
     setLeaf(leaf, iso);
     const weekend = iso && [0, 6].includes(utc(iso).getUTCDay());
@@ -115,12 +116,12 @@ export function readView(name, text, answer, again) {
   } });
   const heading = h("h1", {}), why = h("p", { class: "why" }), jump = h("button", { type: "button" }, "Enter the date");
   let ready = false;
-  const changed = () => {
-    if (!ready) return;
+  const changed = () => ready && (heading.isConnected ? smoothly(heading.parentElement, update) : update());
+  const update = () => {
     const n = entries.filter((e) => e.date).length, first = urgent(entries, traps);
     calendar.hidden = !n;
     calendar.textContent = `Add ${plural(n, "deadline")} to my calendar`;
-    heading.textContent = first?.title ?? summary;
+    retitle(heading, first?.title ?? summary);
     why.replaceChildren(...(first?.why ? ["Miss it and this applies: ", h("q", {}, first.why)] : first ? [summary + "."] : []));
     const asks = first && !first.entry.date && $("input", first.entry.li);
     jump.hidden = !asks;
@@ -166,11 +167,6 @@ export function readView(name, text, answer, again) {
   ].filter(Boolean);
   const counts = [when.length && plural(when.length, "deadline"), watch.length && plural(watch.length, "clause") + " to watch out for", must.length + not.length && plural(must.length + not.length, "other rule")].filter(Boolean);
   const summary = counts.length > 1 ? counts.slice(0, -1).join(", ") + " and " + counts.at(-1) : counts[0] ?? (found.length ? "No deadlines or risky clauses found" : "Nothing found");
-  const spoken = () => [
-    ["Deadlines.", card.deadlines.map((d) => d.quote.text)], ["Watch out for.", traps.map((t) => `${t.title}. ${t.quote.text}`)],
-    ["You have to.", card.must.map((i) => i.quote.text)], ["You must not.", card.must_not.map((i) => i.quote.text)],
-  ].filter(([, list]) => list.length).flat(2);
-
   const paper = paint(text, spans.filter((s) => s.end > s.start), back);
   paper.setAttribute("aria-label", "Your document, with what we found marked");
   if (!calm.matches) { // the highlighter runs down the page once
@@ -182,29 +178,8 @@ export function readView(name, text, answer, again) {
   changed();
   root.append(
     h("div", { class: "desk-head band" }, h("p", {}, name), heading, why,
-      h("div", { class: "row" }, jump, calendar, found.length > 0 && h("button", { type: "button", onclick: () => print() }, "Print the list"), found.length > 0 && readAloud(spoken), h("button", { type: "button", onclick: again }, "Open another document"))),
+      h("div", { class: "row" }, jump, calendar, found.length > 0 && h("button", { type: "button", onclick: () => print() }, "Print the list"), h("button", { type: "button", onclick: again }, "Open another document"))),
     h("div", { class: "desk band" }, h("div", { class: "found" }, found.length ? found : h("p", {}, "We found no deadlines, rules or risky wording that we recognize. That doesn't mean there are none."), h("p", { class: "small" }, "The list can miss things, so read the document too.")),
       h("div", { class: "sheet" }, h("h2", {}, "Your document"), paper)));
   return root;
-}
-
-// Some browsers send text to a server to speak it. Only voices on the device are used.
-const localVoice = () => {
-  const voices = (window.speechSynthesis?.getVoices() ?? []).filter((v) => v.localService && v.lang.startsWith("en"));
-  return voices.find((v) => v.default) ?? voices[0];
-};
-
-export function readAloud(lines) {
-  if (!window.speechSynthesis) return null;
-  const button = h("button", { type: "button", onclick: () => {
-    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-    const voice = localVoice();
-    if (!voice) { button.textContent = "No voice on this device"; return; }
-    const parts = lines().map((line) => Object.assign(new SpeechSynthesisUtterance(line), { voice, lang: voice.lang }));
-    const done = () => { button.textContent = "Read it aloud"; };
-    parts.at(-1).onend = done;
-    parts.forEach((p) => { p.onerror = done; speechSynthesis.speak(p); });
-    button.textContent = "Stop reading";
-  } }, "Read it aloud");
-  return button;
 }

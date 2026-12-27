@@ -1,5 +1,5 @@
 import { start, ask, readFile, ACCEPT } from "./engine.js";
-import { $, $$, h, examples, plural, say, paint, point, bring, quoted, copyButton, verdict, reveal } from "./dom.js";
+import { $, $$, h, examples, plural, say, paint, point, bring, quoted, copyButton, verdict, reveal, calm, later, glide, smoothly, fold } from "./dom.js";
 import { setUpHome } from "./home.js";
 import { setUpFooter } from "./footer.js";
 
@@ -53,49 +53,60 @@ function buildSlot(box) {
   return { area, note };
 }
 
-async function working(button, result, job) {
-  if (button.disabled) return;
-  const label = button.textContent;
-  button.disabled = true;
-  button.textContent = "Working…";
-  try {
-    await job();
-  } catch (error) {
-    result.replaceChildren(h("div", { class: "verdict bad", role: "alert" }, h("p", {}, say(error, "Something went wrong and nothing was checked. Reload the page and try again."))));
-  } finally {
-    button.disabled = false;
-    button.textContent = label;
-  }
-}
-
 function setUpTool(render) {
-  const form = $("#tool"), result = $("#result"), button = $(".primary", form), clear = $("[data-clear]", form);
+  const form = $("#tool"), result = $("#result"), button = $(".primary", form), sample = $("[data-example]", form), clear = $("[data-clear]", form), label = button.textContent;
   const slots = $$(".slot", form).map(buildSlot);
   let asked = 0;
-  const reset = () => { asked++; result.replaceChildren(); clear.hidden = !slots.some((s) => s.area.value); };
-  form.addEventListener("focusin", () => start().catch(() => {}), { once: true });
+  const reset = () => { asked++; fold(result); clear.hidden = !slots.some((s) => s.area.value); };
+  const busy = (on) => {
+    if (on) button.style.minWidth = button.offsetWidth + "px"; // the row must not shift when the label changes
+    button.disabled = sample.disabled = on;
+    button.textContent = on ? "Working…" : label;
+    form.setAttribute("aria-busy", String(on)); // the highlighter runs over both documents
+  };
+  // The answer opens below the documents while the page glides down to it, then its parts come in one after another.
+  const present = (view) => {
+    view.classList.add("arriving");
+    $$(".verdict, .pair > div, .group > h2, .changes > li, .items > li", view).slice(0, 14).forEach((part, i) => { part.style.animationDelay = 160 + i * 70 + "ms"; });
+    $$("ins, del, .paper mark", view).slice(0, 60).forEach((part, i) => { part.style.animationDelay = Math.min(620 + i * 70, 2400) + "ms"; });
+    setTimeout(() => view.classList.remove("arriving"), 3400);
+    smoothly(result, () => result.replaceChildren(view), 620);
+    reveal(result);
+    const page = document.scrollingElement;
+    glide(page, () => page.scrollTop + result.getBoundingClientRect().top + 24);
+  };
+  for (const interest of ["focusin", "pointerover"]) form.addEventListener(interest, () => start().catch(() => {}), { once: true }); // so it is ready before the first click
   form.addEventListener("input", reset); // an old answer must not sit next to new text
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (button.disabled) return;
     const empty = slots.find((s) => !s.area.value.trim());
-    if (empty) { empty.note.textContent = "Add this document first."; empty.area.focus(); return; }
+    if (empty) { empty.note.textContent = "Add this document first."; empty.area.focus({ preventScroll: true }); bring(empty.area); return; }
     const mine = ++asked;
-    await working(button, result, async () => {
+    busy(true);
+    try {
       const values = Object.fromEntries(slots.map((s) => [s.area.name, s.area.value]));
-      const answer = await ask(form.dataset.action, values);
-      if (mine !== asked) return;
-      result.replaceChildren(render(answer, values));
-      reveal(result);
-      result.scrollIntoView({ block: "start" });
-    });
+      const [answer] = await Promise.all([ask(form.dataset.action, values), later(calm.matches ? 0 : 700)]); // long enough to see that something happens
+      if (mine === asked) present(render(answer, values));
+    } catch (error) {
+      const text = say(error, "Something went wrong and nothing was checked. Reload the page and try again.");
+      if (mine === asked) present(h("div", {}, h("div", { class: "verdict bad", role: "alert" }, h("h2", {}, "That didn't work"), h("p", {}, text))));
+    } finally {
+      busy(false);
+    }
   });
-  $("[data-example]", form).addEventListener("click", async () => {
-    const sample = (await examples())[form.dataset.action];
-    slots.forEach((s) => { s.area.value = sample[s.area.name]; s.note.textContent = "Sample"; });
+  sample.addEventListener("click", async () => {
+    const texts = (await examples())[form.dataset.action];
+    slots.forEach((s, i) => {
+      s.area.value = texts[s.area.name];
+      s.area.scrollTop = 0;
+      s.note.textContent = "Sample";
+      if (!calm.matches) s.area.animate([{ clipPath: "inset(0 0 100% 0)", opacity: 0.3 }, { clipPath: "inset(0)", opacity: 1 }], { duration: 480, delay: i * 110, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "backwards" });
+    });
     reset();
     form.requestSubmit();
   });
-  clear.addEventListener("click", () => { slots.forEach((s) => { s.area.value = ""; s.note.textContent = ""; }); reset(); slots[0].area.focus(); });
+  clear.addEventListener("click", () => { slots.forEach((s) => { s.area.value = ""; s.note.textContent = ""; }); reset(); slots[0].area.focus({ preventScroll: true }); bring(slots[0].area); });
 }
 
 // Marks the words that differ between two sentences.

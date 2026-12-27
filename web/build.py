@@ -23,7 +23,7 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 CACHE, DIST = WEB / ".cache", WEB / "dist"
-REPO = os.environ.get("GITHUB_REPOSITORY", "FinePrintLabs/FinePrintLabs.github.io")  # GitHub fills this in when publishing, so renaming the repo is safe
+REPO = os.environ.get("GITHUB_REPOSITORY", "Rashal10/FinePrintLabs")  # GitHub fills this in when publishing, so renaming the repo is safe
 OWNER, NAME = REPO.split("/")
 HOST = f"{OWNER.lower()}.github.io"
 SITE = f"https://{HOST}/" + ("" if NAME.lower() == HOST else f"{NAME}/")  # the public address, for links in search results and shares

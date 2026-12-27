@@ -51,10 +51,13 @@ class MIMICDataset(Dataset):
             return_tensors="pt",
         )
         
+        # -100 is ignored by the cross-entropy loss, so padding isn't trained on
+        labels = encodings["input_ids"].masked_fill(encodings["attention_mask"] == 0, -100)
+        
         return {
             "input_ids": encodings["input_ids"].squeeze(),
             "attention_mask": encodings["attention_mask"].squeeze(),
-            "labels": encodings["input_ids"].squeeze(),
+            "labels": labels.squeeze(),
         }
 
 
@@ -323,5 +326,4 @@ def load_asclepius_dataset(max_samples: Optional[int] = None, split: str = "trai
         
     except Exception as e:
         logger.error(f"Error loading Asclepius: {e}")
-        logger.info("Falling back to sample data...")
-        return create_sample_data(max_samples or 100)
+        raise

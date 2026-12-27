@@ -6,7 +6,7 @@ from typing import Optional
 
 @dataclass
 class TrainingConfig:
-    """Training hyperparameters optimized for 6GB GPUs."""
+    """Training hyperparameters, chosen to limit GPU memory use."""
     
     output_dir: str = "outputs/"
     num_train_epochs: int = 3
@@ -55,7 +55,7 @@ class TrainingConfig:
             "save_steps": self.save_steps,
             "save_total_limit": self.save_total_limit,
             "eval_steps": self.eval_steps,
-            "evaluation_strategy": self.evaluation_strategy,
+            "eval_strategy": self.evaluation_strategy,
             "fp16": self.fp16,
             "bf16": self.bf16,
             "gradient_checkpointing": self.gradient_checkpointing,

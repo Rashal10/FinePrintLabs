@@ -41,19 +41,19 @@ def parse_args():
     parser.add_argument("--use_asclepius", action="store_true",
                         help="Use Asclepius dataset from Hugging Face (no credentials needed)")
     parser.add_argument("--max_samples", type=int, default=None,
-                        help="Maximum number of training samples")
+                        help="Maximum number of training samples (default: from --config)")
     parser.add_argument("--output_dir", type=str, default="outputs/",
                         help="Directory to save model and checkpoints")
-    parser.add_argument("--epochs", type=int, default=3,
-                        help="Number of training epochs")
-    parser.add_argument("--batch_size", type=int, default=2,
-                        help="Per-device training batch size")
-    parser.add_argument("--learning_rate", type=float, default=2e-4,
-                        help="Learning rate")
-    parser.add_argument("--max_seq_length", type=int, default=1024,
-                        help="Maximum sequence length")
-    parser.add_argument("--gradient_accumulation_steps", type=int, default=8,
-                        help="Gradient accumulation steps")
+    parser.add_argument("--epochs", type=int, default=None,
+                        help="Number of training epochs (default: from --config)")
+    parser.add_argument("--batch_size", type=int, default=None,
+                        help="Per-device training batch size (default: from --config)")
+    parser.add_argument("--learning_rate", type=float, default=None,
+                        help="Learning rate (default: from --config)")
+    parser.add_argument("--max_seq_length", type=int, default=None,
+                        help="Maximum sequence length (default: from --config)")
+    parser.add_argument("--gradient_accumulation_steps", type=int, default=None,
+                        help="Gradient accumulation steps (default: from --config)")
     parser.add_argument("--model_name", type=str,
                         default="meta-llama/Meta-Llama-3-8B-Instruct",
                         help="Base model name")
@@ -71,6 +71,29 @@ def parse_args():
     return parser.parse_args()
 
 
+def build_training_config(args) -> TrainingConfig:
+    """Start from the --config preset and override only the flags that were passed."""
+    config = get_training_config(args.config)
+    config.output_dir = args.output_dir
+    
+    overrides = {
+        "num_train_epochs": args.epochs,
+        "per_device_train_batch_size": args.batch_size,
+        "learning_rate": args.learning_rate,
+        "max_seq_length": args.max_seq_length,
+        "gradient_accumulation_steps": args.gradient_accumulation_steps,
+        "max_samples": args.max_samples,
+    }
+    for name, value in overrides.items():
+        if value is not None:
+            setattr(config, name, value)
+    
+    if args.wandb:
+        config.report_to = "wandb"
+    
+    return config
+
+
 def main():
     load_dotenv()
     args = parse_args()
@@ -86,17 +109,8 @@ def main():
         )
     
     # Build configs from args
-    training_config = get_training_config(args.config)
-    training_config.output_dir = args.output_dir
-    training_config.num_train_epochs = args.epochs
-    training_config.per_device_train_batch_size = args.batch_size
-    training_config.learning_rate = args.learning_rate
-    training_config.max_seq_length = args.max_seq_length
-    training_config.gradient_accumulation_steps = args.gradient_accumulation_steps
-    training_config.max_samples = args.max_samples
-    
-    if args.wandb:
-        training_config.report_to = "wandb"
+    training_config = build_training_config(args)
+    max_samples = training_config.max_samples
     
     model_config = get_model_config("default")
     model_config.model_name = args.model_name
@@ -108,13 +122,13 @@ def main():
     
     if args.use_asclepius:
         logger.info("Using Asclepius Synthetic Clinical Notes (Hugging Face)")
-        df = load_asclepius_dataset(max_samples=args.max_samples)
+        df = load_asclepius_dataset(max_samples=max_samples)
     elif args.use_sample_data:
         logger.info("Using synthetic sample data for testing")
-        df = create_sample_data(num_samples=args.max_samples or 100)
+        df = create_sample_data(num_samples=max_samples or 100)
     elif args.data_path:
         logger.info(f"Loading MIMIC-III data from {args.data_path}")
-        df = load_mimic_data(data_path=args.data_path, max_samples=args.max_samples)
+        df = load_mimic_data(data_path=args.data_path, max_samples=max_samples)
         df = create_summarization_pairs(df)
     else:
         logger.error("Please provide one of: --use_asclepius, --use_sample_data, or --data_path")

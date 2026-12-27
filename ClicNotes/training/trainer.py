@@ -73,7 +73,7 @@ class ClinicalSummarizationTrainer:
         
         training_args = TrainingArguments(
             **self.training_config.to_dict(),
-            remove_unused_columns=False,
+            remove_unused_columns=True,  # the collator can't batch the raw text columns
             dataloader_pin_memory=True,
             group_by_length=True,
         )

@@ -1,0 +1,72 @@
+{
+ "notes": 10,
+ "planted": 58,
+ "caught": 49,
+ "correct_summaries": 10,
+ "wrongly_questioned": 4,
+ "middle_word_score": 96,
+ "missed": [
+  {
+   "was": "is not pregnant",
+   "became": "is pregnant"
+  },
+  {
+   "was": "3 weeks",
+   "became": "3 days"
+  },
+  {
+   "was": "No head injury",
+   "became": "She has a head injury"
+  },
+  {
+   "was": "right lung",
+   "became": "left lung"
+  },
+  {
+   "was": "left big toe",
+   "became": "right big toe"
+  },
+  {
+   "was": "must not drive",
+   "became": "can drive"
+  },
+  {
+   "was": "Do not lift more than",
+   "became": "You can lift more than"
+  },
+  {
+   "was": "no fracture",
+   "became": "a fracture"
+  },
+  {
+   "was": "twice a week",
+   "became": "twice a day"
+  }
+ ],
+ "alarms": [
+  {
+   "summary": "He came in with heart failure. Furosemide is now 40 mg twice a day. Lisinopril stays at 10 mg a day. He should not take ibuprofen. Potassium was 4.1. Cardiology visit in 1 week.",
+   "said": [
+    "“in 1 week” isn't in the note"
+   ]
+  },
+  {
+   "summary": "She has a bladder infection. Take nitrofurantoin 100 mg twice a day for 5 days. She has no known allergies and is not pregnant.",
+   "said": [
+    "Nitrofurantoin: “for 5 days” isn't in the note"
+   ]
+  },
+  {
+   "summary": "Take levothyroxine 75 mcg every morning, atorvastatin 40 mg at night and apixaban 5 mg twice a day. Stop clopidogrel. Allergic to codeine.",
+   "said": [
+    "Levothyroxine: “every morning” isn't in the note"
+   ]
+  },
+  {
+   "summary": "She had pneumonia in the right lung. She was switched to amoxicillin 875 mg twice a day. Repeat the chest X-ray in 6 weeks.",
+   "said": [
+    "Ceftriaxone was left out"
+   ]
+  }
+ ]
+}

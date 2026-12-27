@@ -156,7 +156,7 @@ export function rate(v) {
   if (v < 1) return v < 0.2 ? "once a week" : `${Math.round(v * 7)} times a week`;
   return v === 1 ? "once a day" : v === 2 ? "twice a day" : `${neat(v)} times a day`;
 }
-const days = (v) => (v % 7 === 0 && v >= 14 ? `${v / 7} weeks` : v === 7 ? "7 days" : `${v} day${v === 1 ? "" : "s"}`);
+const days = (v) => (v % 7 === 0 && v > 31 ? `${v / 7} weeks` : `${v} day${v === 1 ? "" : "s"}`);
 export function times(a, b) {
   const r = a / b;
   if (r >= 1.05) return r < 1.95 ? `That is ${neat((r - 1) * 100)}% more.` : `That is ${neat(r)} times as much.`;

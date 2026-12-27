@@ -2,6 +2,46 @@
 
 **TL;DR for clinical notes.** Part of [FinePrintLabs](#the-other-project). It was called ClicNotes before.
 
+**[Try the website](https://rashal10.github.io/FinePrintLabs/tldrx/)**: hold an X-ray over a summary and see what the doctor's note really says.
+
+[![TLDRx home page](web/share.png)](https://rashal10.github.io/FinePrintLabs/tldrx/)
+
+This branch has two parts:
+
+| Part | What it is |
+|---|---|
+| [`web/`](web/) | The website: a demo with made-up patients, and a checker that compares a summary with its note |
+| Everything else | The code that trains a model to write summaries (not trained yet) |
+
+## The website
+
+It's plain HTML, CSS and JavaScript with nothing to build. Everything runs in the browser, and nothing typed is sent or saved.
+
+```bash
+python -m http.server 8001 --directory web   # then open http://localhost:8001
+```
+
+[`web/check.js`](web/check.js) uses fixed rules, not a model. It compares medicines (dose, how often, how long, started or stopped), allergies, left and right, follow-up times, a few findings and other numbers.
+
+**How well it works.** The rules were frozen in Git, then scored once on 10 new made-up notes with one planted mistake at a time:
+
+| | Result |
+|---|---|
+| Planted mistakes caught | 49 of 58 |
+| Correct summaries wrongly questioned | 4 of 10 |
+| Usual word score (ROUGE-1) for a typical wrong summary | 96 out of 100 |
+
+An AI wrote the rules, the notes and the mistakes, and it has **never been tried on real notes**. Don't use it for real patients.
+
+```bash
+npm test                 # the checker's tests, needs Node 22 or newer
+node checks/score.js     # the score above
+```
+
+The site is published by the workflow on the `main` branch. Its fonts are Atkinson Hyperlegible Next and Mono, made so similar letters and digits are hard to confuse ([licence](web/fonts/)).
+
+## The summary writer
+
 Fine-tuning a small open model (**Qwen3 1.7B** by default) for clinical note summarization using **QLoRA** (4-bit quantization + LoRA). The goal is to turn verbose discharge notes into structured summaries.
 
 > **Status: work in progress.** No trained model or reproduced results yet. Research code only, not for clinical use. See [Known limitations](#known-limitations).
@@ -123,7 +163,7 @@ python -m pytest tests
 
 - **Never trained at full size.** Tests run the real pipeline on a tiny random model on a CPU. 4-bit loading and GPU training are untested.
 - **MIMIC-III targets are the author's own sections**, not purpose-written summaries. They may mention things that are not in the rest of the note, which can teach the model to make things up.
-- **ROUGE and METEOR do not measure clinical correctness.** A summary with a tenfold warfarin dose still scored 90.9 on ROUGE-1. There is no medication check yet.
+- **ROUGE and METEOR do not measure clinical correctness.** A summary with a tenfold warfarin dose still scored 90.9 on ROUGE-1. The website's checker looks for this, but the training code doesn't use it yet.
 - **At the default length of 1024 tokens, many notes will be shortened.** Check the count in the log.
 
 ## The other project

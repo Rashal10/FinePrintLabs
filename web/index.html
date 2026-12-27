@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TLDRx: one wrong word can change a dose</title>
+<meta name="description" content="Hold an X-ray over a medical summary and see what the doctor's note really says. A hands-on demo with made-up patients.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TLDRx: one wrong word can change a dose">
+<meta property="og:description" content="Hold an X-ray over a medical summary and see what the doctor's note really says. A hands-on demo with made-up patients.">
+<meta property="og:image" content="https://rashal10.github.io/FinePrintLabs/tldrx/share.png">
+<meta property="og:image:alt" content="A summary that says 50 mg, with an X-ray plate over it showing the note says 5 mg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a5f53">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#patients">Skip to the patients</a>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="36" height="36">TLDR<i>x</i></a>
+  <nav aria-label="Main"><a href="#patients">Patients</a><a href="#pour">The score</a><a href="#sneak">Fool it</a><a href="#limits">Limits</a></nav>
+</header>
+<noscript><p class="notice">This demo needs JavaScript turned on.</p></noscript>
+
+<main>
+<section class="hero">
+  <div class="intro">
+    <h1>One wrong word can change a dose.</h1>
+    <p>This summary reads fine. Move the <span class="keep">X-ray</span> over it to see what the doctor’s note says.</p>
+  </div>
+  <div id="stage" class="stage" tabindex="0" role="group" aria-label="Summary with an X-ray plate over it. Move the plate with the arrow keys." aria-describedby="stage-words">
+    <div class="sheet" aria-hidden="true"></div>
+    <div class="film" aria-hidden="true"></div>
+    <div class="plate" aria-hidden="true"><span>R</span></div>
+  </div>
+  <p id="stage-words" class="sr">The summary says: start warfarin 50 milligrams once a day, keep taking aspirin, metoprolol 25 milligrams once a day, blood test in 3 weeks. The note says: warfarin 5 milligrams, stop taking aspirin, metoprolol twice a day, blood test in 3 days.</p>
+  <div class="under">
+    <p id="found" role="status">4 mistakes are hiding here.</p>
+    <button type="button" id="whole" aria-pressed="false">X-ray the whole page</button>
+  </div>
+</section>
+
+<section id="patients" class="patients" tabindex="-1">
+  <div class="head">
+    <h2>Five patients. Would you spot it?</h2>
+    <p>Compare each summary with the note. Tap the words you doubt, then check. Not every summary has a mistake.</p>
+  </div>
+  <div class="bands" role="group" aria-label="Choose a patient"></div>
+  <div class="desk">
+    <article class="note"><h3>The doctor’s note</h3><p class="text"></p></article>
+    <article class="summary"><h3>The summary</h3><p class="text"></p><i class="beam" aria-hidden="true"></i></article>
+    <svg class="thread" aria-hidden="true"><path pathLength="1"/></svg>
+  </div>
+  <div class="actions"><button type="button" class="main" id="check">Check it</button><button type="button" id="next">Next patient</button><p id="verdict" role="status"></p></div>
+  <div class="proof" hidden><div class="finds" role="group" aria-label="Mistakes found"></div><div class="why" aria-live="polite"></div></div>
+</section>
+
+<section id="pour" class="pour" tabindex="-1">
+  <div class="head">
+    <h2>The usual score barely notices.</h2>
+    <p>Summaries are often graded by how many words they share with a correct one. Slide the dose and watch both answers.</p>
+  </div>
+  <div class="bench">
+    <div class="tray"><canvas id="pills" role="img" aria-label="Tablets in a tray"></canvas><p class="count"></p></div>
+    <div class="dials">
+      <p class="line">“Start warfarin <output id="mg" for="dose">5 mg</output> once a day.”</p>
+      <label for="dose">Dose in the summary</label>
+      <input type="range" id="dose" min="1" max="40" value="1">
+      <dl>
+        <div><dt>Word score</dt><dd><b id="rouge">100</b><span>out of 100</span></dd></div>
+        <div class="ours"><dt>TLDRx</dt><dd><b id="ours">Matches the note</b></dd></div>
+      </dl>
+    </div>
+  </div>
+  <p class="fine">The word score is ROUGE-1, worked out here for Rosa’s whole summary. Each tablet is 5 mg.</p>
+</section>
+
+<section id="sneak" class="sneak" tabindex="-1">
+  <div class="head">
+    <h2>Now try to fool it.</h2>
+    <p>This summary is correct. Change it so it’s wrong. TLDRx checks while you type.</p>
+  </div>
+  <div class="tricks" role="group" aria-label="Ready-made mistakes"></div>
+  <div class="desk two">
+    <article class="note"><h3>The doctor’s note</h3><p class="text"></p></article>
+    <article class="summary edit"><h3><label for="mine">Your version</label></h3>
+      <div class="pad"><div class="under-text" aria-hidden="true"></div><textarea id="mine" spellcheck="false" maxlength="700" rows="4" aria-describedby="mine-help"></textarea></div>
+      <div class="call"><p id="call" role="status"></p><ul id="caught"></ul></div>
+      <p id="mine-help" class="fine">Marcus is made up. Please don’t type details of a real person.</p></article>
+  </div>
+</section>
+
+<section id="limits" class="limits" tabindex="-1">
+  <div class="head">
+    <h2>What it misses.</h2>
+    <p id="score-line">We tried new notes after the rules were finished, with one planted mistake at a time.</p>
+  </div>
+  <div class="board" role="img" aria-label="One tablet for each planted mistake"></div>
+  <div class="columns">
+    <div><h3>Mistakes that got through</h3><ul id="missed"></ul></div>
+    <div><h3>Before you trust it</h3><ul>
+      <li><strong>It’s never been tried on real notes.</strong> The notes, the mistakes and the rules all have the same author, so real life will be harder.</li>
+      <li id="alarm-line">It also questions summaries that are right.</li>
+      <li>It knows about 130 medicine names, in English only.</li>
+      <li>It compares two texts. It can’t tell whether the note itself is right.</li>
+    </ul></div>
+    <div><h3>Where the summaries come from</h3>
+      <p>They were made up for this demo by an AI, which also wrote the rules and planted the mistakes. TLDRx also has a program that learns to write summaries, but it hasn’t been trained yet, so nothing here comes from it.</p>
+      <p><a href="https://github.com/Rashal10/FinePrintLabs/tree/tldrx" rel="noopener">See the code</a></p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="big">This is a demo with made-up patients. Don’t use it to make decisions about anyone’s medicine.</p>
+  <div><p>Everything runs in your browser. Nothing you type is sent or saved.</p>
+  <p>Got a contract to sign? <a href="../">FactLocker</a> finds the catch.</p></div>
+</footer>
+</body>
+</html>

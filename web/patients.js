@@ -1,4 +1,4 @@
-// Made-up patients. Nobody here is real, and the summaries were written by hand with mistakes put in on purpose.
+// Made-up patients. Nobody here is real, and the summaries were made up too, with mistakes put in on purpose.
 // "right" is a correct summary. "wrong" lists what was changed in it.
 export const PATIENTS = [
   { name: "Rosa", age: 71, why: "Heart rhythm", tag: "Wrist band 0417",

@@ -1,12 +1,12 @@
 import json
-from pathlib import Path
-from typing import Dict, List, Optional, Union
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, List, Union
 
 import torch
 from torch.utils.data import Dataset
 
-from ..extractors import extract_critical_elements, SectionParser
+from ..extractors import SectionParser
 
 
 @dataclass
@@ -14,99 +14,70 @@ class SimplificationExample:
     source: str
     target: str
     section_type: str = "general"
-    critical_elements: Optional[Dict] = None
 
 
 class SimplificationDataset(Dataset):
-    def __init__(
-        self,
-        data_path: Union[str, Path],
-        tokenizer,
-        max_length: int = 512,
-        extract_elements: bool = True,
-    ):
+    """Pairs that don't fit the model are left out and counted, never cut off:
+    a shortened pair would teach the model to drop facts."""
+
+    def __init__(self, data_path: Union[str, Path], tokenizer, max_length: int = 512):
         self.tokenizer = tokenizer
         self.max_length = max_length
-        self.extract_elements = extract_elements
         self.section_parser = SectionParser()
-        
-        self.examples = self._load_data(data_path)
-    
-    def _load_data(self, path: Union[str, Path]) -> List[SimplificationExample]:
-        path = Path(path)
-        examples = []
-        
-        if path.suffix == ".jsonl":
-            with open(path) as f:
-                for line in f:
-                    data = json.loads(line)
-                    examples.append(self._create_example(data))
-        else:
-            with open(path) as f:
-                data = json.load(f)
-                for item in data:
-                    examples.append(self._create_example(item))
-        
-        return examples
-    
-    def _create_example(self, data: Dict) -> SimplificationExample:
-        source = data["source"]
-        target = data["target"]
-        
-        section_type = data.get("section_type")
-        if section_type is None:
-            section_type = self.section_parser.classify_section(source)
-        
-        critical = None
-        if self.extract_elements:
-            elements = extract_critical_elements(source)
-            critical = {
-                "dates": list(elements.dates),
-                "legal_terms": list(elements.legal_terms),
-                "conditions": list(elements.conditions),
-            }
-        
-        return SimplificationExample(
-            source=source,
-            target=target,
-            section_type=section_type,
-            critical_elements=critical,
+
+        loaded = self._load_data(Path(data_path))
+        self.examples = [ex for ex in loaded if self._fits(ex)]
+        self.n_skipped = len(loaded) - len(self.examples)
+        if self.n_skipped:
+            print(f"Skipped {self.n_skipped} of {len(loaded)} examples in {data_path}: longer than {max_length} tokens.")
+        if not self.examples:
+            raise ValueError(f"No usable examples in {data_path}.")
+
+    def _load_data(self, path: Path) -> List[SimplificationExample]:
+        with open(path, encoding="utf-8") as f:
+            rows = [json.loads(line) for line in f if line.strip()] if path.suffix == ".jsonl" else json.load(f)
+        return [
+            SimplificationExample(
+                source=row["source"],
+                target=row["target"],
+                section_type=row.get("section_type") or self.section_parser.classify_section(row["source"]),
+            )
+            for row in rows
+        ]
+
+    def _fits(self, example: SimplificationExample) -> bool:
+        return all(
+            len(self.tokenizer(text)["input_ids"]) <= self.max_length
+            for text in (f"simplify: {example.source}", example.target)
         )
-    
+
     def __len__(self):
         return len(self.examples)
-    
+
+    def _encode(self, text: str) -> Dict[str, torch.Tensor]:
+        return self.tokenizer(text, max_length=self.max_length, padding="max_length", truncation=True, return_tensors="pt")
+
     def __getitem__(self, idx: int) -> Dict:
         example = self.examples[idx]
-        source_text = f"simplify: {example.source}"
-        
-        source_enc = self.tokenizer(
-            source_text,
-            max_length=self.max_length,
-            padding="max_length",
-            truncation=True,
-            return_tensors="pt",
-        )
-        
-        target_enc = self.tokenizer(
-            example.target,
-            max_length=self.max_length,
-            padding="max_length",
-            truncation=True,
-            return_tensors="pt",
-        )
-        
+        source_enc = self._encode(f"simplify: {example.source}")
+        target_enc = self._encode(example.target)
+
         # -100 is ignored by the cross-entropy loss, so padding isn't trained on
         labels = target_enc["input_ids"].masked_fill(target_enc["attention_mask"] == 0, -100)
-        
+
         return {
             "input_ids": source_enc["input_ids"].squeeze(0),
             "attention_mask": source_enc["attention_mask"].squeeze(0),
             "labels": labels.squeeze(0),
             "source_text": example.source,
             "section_type": example.section_type,
-            "critical_elements": example.critical_elements,
         }
+
+
+def collate_fn(batch: List[Dict]) -> Dict:
+    out = {k: torch.stack([x[k] for x in batch]) for k in ("input_ids", "attention_mask", "labels")}
+    out.update({k: [x[k] for x in batch] for k in ("source_text", "section_type")})
+    return out
 
 
 def create_dummy_dataset(path: Union[str, Path], n_examples: int = 100):
@@ -140,7 +111,7 @@ def create_dummy_dataset(path: Union[str, Path], n_examples: int = 100):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         for ex in examples:
             f.write(json.dumps(ex) + "\n")
     

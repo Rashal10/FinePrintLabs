@@ -10,14 +10,16 @@ from ambigov.model import SimplificationModel
 
 def main():
     parser = argparse.ArgumentParser(description="Simplify bureaucratic documents")
-    parser.add_argument("--input", "-i", type=str, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--input", "-i", type=str, help="path to a UTF-8 text file")
+    source.add_argument("--text", "-t", type=str, help="the text itself")
     parser.add_argument("--output", "-o", type=str, default=None)
     parser.add_argument("--checkpoint", type=str, default=None)
     parser.add_argument("--config", type=str, default="configs/default.yaml")
-    parser.add_argument("--show-preservation", action="store_true")
+    parser.add_argument("--check", action="store_true", help="list facts that changed or went missing")
     args = parser.parse_args()
     
-    config = Config.from_yaml(args.config) if Path(args.config).exists() else Config()
+    config = Config.from_yaml(args.config)
     
     print(f"Loading model: {config.model.name}")
     model = SimplificationModel(config)
@@ -31,49 +33,31 @@ def main():
     model.to(device)
     model.eval()
     
-    input_path = Path(args.input)
-    if input_path.exists():
-        text = input_path.read_text()
+    if args.text:
+        text = args.text
     else:
-        text = args.input
+        text = Path(args.input).read_text(encoding="utf-8")
     
-    if args.show_preservation:
-        result = model.simplify_with_preservation_check(text)
-        output = format_preservation_report(result)
+    if args.check:
+        output = format_report(model.simplify_and_check(text))
     else:
         output = model.simplify(text)
     
     if args.output:
-        Path(args.output).write_text(output)
+        Path(args.output).write_text(output, encoding="utf-8")
         print(f"Saved to {args.output}")
     else:
         print(output)
 
 
-def format_preservation_report(result: dict) -> str:
-    lines = [
-        "=" * 50,
-        "ORIGINAL:",
-        result["original"],
-        "",
-        "=" * 50,
-        "SIMPLIFIED:",
-        result["simplified"],
-        "",
-        "=" * 50,
-        f"PRESERVATION RATE: {result['preservation_rate']:.1%}",
-        "",
-        "PRESERVED:",
-        f"  Dates: {', '.join(result['preserved']['dates']) or 'none'}",
-        f"  Legal terms: {', '.join(result['preserved']['legal_terms']) or 'none'}",
-        f"  Conditions: {', '.join(result['preserved']['conditions']) or 'none'}",
-        "",
-        "MISSING:",
-        f"  Dates: {', '.join(result['missing']['dates']) or 'none'}",
-        f"  Legal terms: {', '.join(result['missing']['legal_terms']) or 'none'}",
-        f"  Conditions: {', '.join(result['missing']['conditions']) or 'none'}",
-        "=" * 50,
-    ]
+def format_report(result: dict) -> str:
+    report = result["report"]
+    lines = [result["simplified"], "", "=" * 50, "FACT CHECK (FactLock)", ""]
+    for f in report.findings:
+        if f.status != "kept":
+            quote = " ".join((f.source or f.rewrite)["text"].split())
+            lines.append(f"[{f.status}{', experimental' if f.experimental else ''}] {f.message} \"{quote}\"")
+    lines.append(", ".join(f"{n} {name}" for name, n in report.counts.items() if n) or "No facts found to check.")
     return "\n".join(lines)
 
 

@@ -8,10 +8,4 @@ training:
   batch_size: 2
   learning_rate: 5e-5
   epochs: 1
-  warmup_steps: 10
   gradient_accumulation: 1
-
-loss:
-  language_model: 1.0
-  omission_penalty: 0.3
-  section_weight: 0.2

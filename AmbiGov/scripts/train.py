@@ -2,14 +2,13 @@
 import argparse
 from pathlib import Path
 
-import torch
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer
 
 from ambigov.config import Config
 from ambigov.model import SimplificationModel
-from ambigov.data.dataset import SimplificationDataset, create_dummy_dataset
-from ambigov.training.trainer import Trainer
+from ambigov.data.dataset import SimplificationDataset, collate_fn, create_dummy_dataset
+from ambigov.training.trainer import Trainer, set_seed
 
 
 def main():
@@ -17,11 +16,12 @@ def main():
     parser.add_argument("--config", type=str, default="configs/default.yaml")
     parser.add_argument("--train-data", type=str, default=None)
     parser.add_argument("--val-data", type=str, default=None)
-    parser.add_argument("--output-dir", type=str, default="checkpoints")
+    parser.add_argument("--output-dir", type=str, default=None, help="overrides output.checkpoint_dir")
     parser.add_argument("--create-dummy", action="store_true")
     args = parser.parse_args()
     
-    config = Config.from_yaml(args.config) if Path(args.config).exists() else Config()
+    config = Config.from_yaml(args.config)
+    set_seed(config.training.seed)
     
     if args.create_dummy:
         train_path = Path("data/train.jsonl")
@@ -70,17 +70,9 @@ def main():
     
     print("Starting training...")
     results = trainer.train()
-    print(f"Done! Best loss: {results['best_loss']:.4f}")
-
-
-def collate_fn(batch):
-    return {
-        "input_ids": torch.stack([x["input_ids"] for x in batch]),
-        "attention_mask": torch.stack([x["attention_mask"] for x in batch]),
-        "labels": torch.stack([x["labels"] for x in batch]),
-        "source_text": [x["source_text"] for x in batch],
-        "section_type": [x["section_type"] for x in batch],
-    }
+    print(f"Done! Final training loss: {results['final_loss']:.4f}")
+    if val_loader:
+        print(f"Best validation loss: {results['best_loss']:.4f}")
 
 
 if __name__ == "__main__":

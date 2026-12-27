@@ -1,13 +1,19 @@
+"""Split a document into sections without losing or moving any text."""
+
 import re
-from typing import List, Tuple
 from dataclasses import dataclass
+from typing import Callable, List, Tuple
+
+from factlock.facts import sentences
+
+from ..extractors import SectionParser
 
 
-@dataclass 
+@dataclass
 class Section:
     text: str
     section_type: str
-    start_idx: int
+    start_idx: int  # document[start_idx:end_idx] == text
     end_idx: int
 
 
@@ -17,80 +23,53 @@ def normalize_whitespace(text: str) -> str:
     return text.strip()
 
 
-def preserve_critical_formatting(text: str) -> str:
-    date_pattern = r"\b(\d{1,2}[/\-]\d{1,2}[/\-]\d{2,4})\b"
-    text = re.sub(date_pattern, r"<<DATE:\1>>", text)
-    
-    money_pattern = r"(\$[\d,]+(?:\.\d{2})?)"
-    text = re.sub(money_pattern, r"<<MONEY:\1>>", text)
-    
-    return text
-
-
-def restore_critical_formatting(text: str) -> str:
-    text = re.sub(r"<<DATE:([^>]+)>>", r"\1", text)
-    text = re.sub(r"<<MONEY:([^>]+)>>", r"\1", text)
-    return text
+def _spans(text: str, breaks: List[int]) -> List[Tuple[int, int]]:
+    edges = sorted({0, len(text), *breaks})
+    out = []
+    for start, end in zip(edges, edges[1:]):
+        chunk = text[start:end]
+        if chunk.strip():
+            out.append((start + len(chunk) - len(chunk.lstrip()), start + len(chunk.rstrip())))
+    return out
 
 
 def split_into_sections(text: str) -> List[Section]:
-    sections = []
-    
-    pattern = r"(?:^|\n)(\d+\.)\s+"
-    parts = re.split(pattern, text)
-    
-    if len(parts) > 2:
-        current_idx = 0
-        for i in range(1, len(parts), 2):
-            section_num = parts[i]
-            section_text = parts[i + 1] if i + 1 < len(parts) else ""
-            
-            section_type = _classify_section(section_text)
-            sections.append(Section(
-                text=f"{section_num} {section_text}".strip(),
-                section_type=section_type,
-                start_idx=current_idx,
-                end_idx=current_idx + len(section_text),
-            ))
-            current_idx += len(section_text) + len(section_num) + 1
-    else:
-        paragraphs = re.split(r"\n\s*\n", text)
-        current_idx = 0
-        
-        for para in paragraphs:
-            para = para.strip()
-            if para:
-                section_type = _classify_section(para)
-                sections.append(Section(
-                    text=para,
-                    section_type=section_type,
-                    start_idx=current_idx,
-                    end_idx=current_idx + len(para),
-                ))
-            current_idx += len(para) + 2
-    
-    return sections
+    """Numbered sections ("1. ...") if there are any, otherwise paragraphs. Text before section 1 is kept."""
+    breaks = [m.start("number") for m in re.finditer(r"(?:^|\n)[ \t]*(?P<number>\d+\.)\s+", text)]
+    if not breaks:
+        breaks = [m.end() for m in re.finditer(r"\n\s*\n", text)]
+    classify = SectionParser().classify_section
+    return [Section(text[a:b], classify(text[a:b]), a, b) for a, b in _spans(text, breaks)]
 
 
-def _classify_section(text: str) -> str:
-    text_lower = text.lower()
-    
-    if any(w in text_lower for w in ["deadline", "due", "by", "before", "no later"]):
-        return "deadlines"
-    if any(w in text_lower for w in ["shall", "must", "required", "obligated"]):
-        return "obligations"
-    if any(w in text_lower for w in ["penalty", "fine", "fee", "failure"]):
-        return "penalties"
-    if any(w in text_lower for w in ["means", "defined", "hereinafter"]):
-        return "definitions"
-    
-    return "general"
+def split_to_fit(text: str, fits: Callable[[str], bool]) -> List[Tuple[str, bool]]:
+    """Cut text into pieces that fit the model, at sentence ends. Returns (piece, whether it fits).
+
+    A single sentence that is too long comes back whole and marked False, so the caller can decide.
+    """
+    out: List[Tuple[str, bool]] = []
+    for section in split_into_sections(text):
+        if fits(section.text):
+            out.append((section.text, True))
+            continue
+        current = ""
+        for start, end in sentences(section.text):
+            sentence = section.text[start:end].strip()
+            joined = f"{current} {sentence}".strip()
+            if fits(joined):
+                current = joined
+                continue
+            if current:
+                out.append((current, True))
+            current = sentence
+            if not fits(sentence):
+                out.append((sentence, False))
+                current = ""
+        if current:
+            out.append((current, True))
+    return out
 
 
 def preprocess_document(text: str) -> Tuple[str, List[Section]]:
     text = normalize_whitespace(text)
-    text = preserve_critical_formatting(text)
-    sections = split_into_sections(text)
-    text = restore_critical_formatting(text)
-    
-    return text, sections
+    return text, split_into_sections(text)

@@ -60,6 +60,12 @@ def test_words_and_digits_that_disagree():
     ("The tenant shall not sublet the premises.", "The tenant can't sublet the home."),
     ("Failure to pay by May 1 will result in a $20 fee.", "If you do not pay by May 1, you will be charged $20."),
     ("Records must be kept for not less than 7 years.", "Keep records for at least 7 years."),
+    ("The tenant must notify the landlord of any leak.", "The tenant must tell the landlord about any leak."),
+    ("Leave may not exceed 104 hours per year.", "You cannot take more than 104 hours of leave per year."),
+    ("If you are 18 years old or older, you must sign.", "If you are 18 or older, you must sign."),
+    ("Funds shall be used only for repairs.", "The money may be used only for repairs."),
+    ("Customers may opt out at no cost.", "Customers can opt out for free."),
+    ("A request must arrive in no case less than five days before the hearing.", "Your request must arrive at least five days before the hearing."),
 ])
 def test_good_rewrites_raise_no_alarm(source, rewrite):
     assert check(source, rewrite).alarms == []
@@ -78,6 +84,10 @@ def test_good_rewrites_raise_no_alarm(source, rewrite):
     ("You must sign the form.", "You may sign the form.", "changed", "obligation"),
     ("The tenant must notify the landlord.", "The landlord must notify the tenant.", "changed", "party"),
     ("Pets are banned, except service dogs.", "Pets are banned.", "missing", "condition"),
+    ("No benefits may be paid to visitors.", "Benefits may be paid to visitors.", "changed", "obligation"),
+    ("You cannot take more than 104 hours of leave.", "You can take more than 104 hours of leave.", "changed", "duration"),
+    ("If the airline does not offer a seat, it must pay you.", "If the airline does offer a seat, it must pay you.", "changed", "obligation"),
+    ("Mail the form to the state office. You must keep a copy of the form.", "Mail the form to the state office. You may keep a copy of the form.", "changed", "obligation"),
 ])
 def test_bad_rewrites_are_caught(source, rewrite, status, kind):
     assert (status, kind) in {(f.status, f.kind) for f in check(source, rewrite).alarms}
@@ -87,6 +97,14 @@ def test_verdict_never_promises_more_than_was_checked():
     assert check("Hello there.", "Hi.").verdict == "empty"
     assert check("You must sign the form.", "Lovely weather today.").verdict == "review"
     assert check("Pay $25 by May 1.", "Pay $25 by May 1.").verdict == "clear"
+
+
+def test_every_rule_in_the_rewrite_gets_an_answer():
+    source = "Mail the form by May 1."
+    rewrite = "Mail the form by May 1. Dogs must wear bells."
+    report = check(source, rewrite)
+    assert report.verdict != "clear"
+    assert any(f.rewrite and "bells" in f.rewrite["text"] for f in report.findings if f.status == "unverified")
 
 
 def test_findings_quote_the_exact_source():

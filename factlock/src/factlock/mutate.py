@@ -15,10 +15,11 @@ class Mutation:
     text: str
     before: str
     after: str
+    start: int = 0  # where the edit sits in the new text
 
 
 def _replace(text: str, start: int, end: int, new: str, kind: str) -> Mutation:
-    return Mutation(kind, text[:start] + new + text[end:], text[start:end], new)
+    return Mutation(kind, text[:start] + new + text[end:], text[start:end], new, start)
 
 
 def _shared(source: str, rewrite: str, kind: str) -> List[Fact]:
@@ -85,9 +86,9 @@ def _words(name: str, *rules):
         out, taken = [], set()
         for pattern, replacement in compiled:
             for m in pattern.finditer(clean(rewrite)):
-                if m.start() in taken:
-                    continue
-                taken.add(m.start())
+                if taken & set(range(m.start(), m.end())):
+                    continue  # "more than" inside "no more than" is one phrase
+                taken.update(range(m.start(), m.end()))
                 new = m.expand(replacement)
                 if m.group()[0].isupper():
                     new = new[0].upper() + new[1:]
@@ -105,7 +106,7 @@ _negation_added = _words(
 _weakened = _words(
     "must_became_may", (r"\bmust\b(?! not)", "may"), (r"(?<!not )(?<!n't )\b(?:have|need) to\b", "can"), (r"\b(is|are) required to\b", r"\1 allowed to"))
 _bound_flipped = _words(
-    "limit_flipped", (r"\bat least\b", "at most"), (r"\bat most\b", "at least"), (r"\bup to\b", "at least"),
+    "limit_flipped", (r"\bat least\b", "at most"), (r"\bat most\b", "at least"), (r"\bup to\b(?=\s+(?:an?\s+|the\s+)?[$\d])", "at least"),
     (r"\bno more than\b", "no less than"), (r"\bno less than\b", "no more than"), (r"\bmore than\b", "less than"),
     (r"\bless than\b", "more than"))
 
@@ -133,7 +134,8 @@ def _parties_swapped(source: str, rewrite: str) -> List[Mutation]:
             def flip(m):
                 word = m.group()
                 new = {"us": "you", "our": "your", "your": "our"}.get(word.lower()) or other[word.lower()]
-                if new == "we" and m.start() > subject.start():
+                verb = re.match(r"\s+(?:are|were|do|did|can|must|may|will|have|get|got|want|need|ask|think|join|finish|receive|use)\b", sentence[m.end():])
+                if new == "we" and m.start() > subject.start() and not verb:
                     new = "us"
                 return new.capitalize() if word[0].isupper() else new
             new = re.sub(rf"\b(?:{a}|{b}{'|us|our|your' if a == 'you' else ''})\b", flip, sentence, flags=re.I)
@@ -149,13 +151,13 @@ def _values_swapped(source: str, rewrite: str) -> List[Mutation]:
         for a, b in zip(facts, facts[1:]):
             if a.value != b.value:
                 text = rewrite[:a.start] + b.text + rewrite[a.end:b.start] + a.text + rewrite[b.end:]
-                out.append(Mutation("values_swapped", text, f"{a.text} / {b.text}", f"{b.text} / {a.text}"))
+                out.append(Mutation("values_swapped", text, f"{a.text} / {b.text}", f"{b.text} / {a.text}", a.start))
     return out
 
 
 def _invented(source: str, rewrite: str) -> List[Mutation]:
     extra = " You must also pay an $83 processing fee."
-    return [Mutation("invented_fact", rewrite.rstrip() + extra, "", extra.strip())]
+    return [Mutation("invented_fact", rewrite.rstrip() + extra, "", extra.strip(), len(rewrite.rstrip()) + 1)]
 
 
 MUTATIONS: Dict[str, Callable[[str, str], List[Mutation]]] = {

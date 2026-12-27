@@ -29,6 +29,13 @@ def signature(finding):
     return (finding.status, finding.kind, finding.message, (finding.source or {}).get("start"))
 
 
+def warned(report, mutation):
+    """True when the reader sees "not verified" on the words that were changed."""
+    end = mutation.start + max(1, len(mutation.after))
+    return any(f.status != "kept" and f.rewrite and f.rewrite["start"] < end and f.rewrite["end"] > mutation.start
+               for f in report.findings)
+
+
 def evaluate(rows, verbose=False):
     caught, hinted, total = defaultdict(int), defaultdict(int), defaultdict(int)
     false_alarms, misses, facts, kept = [], [], 0, 0
@@ -48,8 +55,9 @@ def evaluate(rows, verbose=False):
             if any(f in report.alarms for f in new):
                 caught[m.kind] += 1
             else:
-                hinted[m.kind] += any(f.status == "unverified" for f in new)
-                misses.append({"id": row["id"], "kind": m.kind, "before": m.before, "after": m.after})
+                shown = warned(report, m) or any(f.status == "unverified" for f in new)
+                hinted[m.kind] += shown
+                misses.append({"id": row["id"], "kind": m.kind, "before": m.before, "after": m.after, "silent": not shown})
     critical = sum(total[k] for k in CRITICAL)
     return {
         "pairs": len(rows),
@@ -57,6 +65,7 @@ def evaluate(rows, verbose=False):
         "caught": round(sum(caught.values()) / max(1, sum(total.values())), 4),
         "caught_critical": round(sum(caught[k] for k in CRITICAL) / max(1, critical), 4),
         "critical_errors": critical,
+        "silent": round(sum(m["silent"] for m in misses) / max(1, sum(total.values())), 4),
         "groups": {g: {"caught": sum(caught[k] for k in kinds), "total": sum(total[k] for k in kinds)} for g, kinds in GROUPS.items()},
         "false_alarm_rate": round(len(false_alarms) / max(1, len(rows)), 4),
         "facts_confirmed": round(kept / max(1, facts), 4),
@@ -101,7 +110,7 @@ def main():
         result["rouge"] = rouge_baseline(rows)
     print(f"{result['pairs']} pairs, {result['planted_errors']} planted errors")
     print(f"caught {result['caught']:.1%} | critical {result['caught_critical']:.1%} of {result['critical_errors']} | "
-          f"false alarms on {result['false_alarm_rate']:.1%} of good rewrites | facts confirmed {result['facts_confirmed']:.1%}")
+          f"no warning at all {result['silent']:.1%} | false alarms on {result['false_alarm_rate']:.1%} of good rewrites | facts confirmed {result['facts_confirmed']:.1%}")
     print("gates:", {g: f"{n['caught']}/{n['total']}" for g, n in result["groups"].items()})
     for kind, n in result["by_kind"].items():
         print(f"  {kind:20} {n['caught']:4}/{n['total']:<4} (+{n['marked_unverified']} marked unverified)")

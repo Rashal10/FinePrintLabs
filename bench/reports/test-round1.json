@@ -1,0 +1,535 @@
+{
+  "pairs": 31,
+  "planted_errors": 202,
+  "caught": 0.7376,
+  "caught_critical": 0.8224,
+  "critical_errors": 107,
+  "groups": {
+    "values": {
+      "caught": 52,
+      "total": 52
+    },
+    "negation": {
+      "caught": 36,
+      "total": 55
+    }
+  },
+  "false_alarm_rate": 0.2581,
+  "facts_confirmed": 0.8,
+  "by_kind": {
+    "amount_nudged": {
+      "caught": 0,
+      "marked_unverified": 0,
+      "total": 0
+    },
+    "amount_times_10": {
+      "caught": 0,
+      "marked_unverified": 0,
+      "total": 0
+    },
+    "date_shifted": {
+      "caught": 0,
+      "marked_unverified": 0,
+      "total": 0
+    },
+    "exception_dropped": {
+      "caught": 3,
+      "marked_unverified": 0,
+      "total": 3
+    },
+    "invented_fact": {
+      "caught": 31,
+      "marked_unverified": 0,
+      "total": 31
+    },
+    "limit_flipped": {
+      "caught": 8,
+      "marked_unverified": 0,
+      "total": 18
+    },
+    "must_became_may": {
+      "caught": 14,
+      "marked_unverified": 2,
+      "total": 27
+    },
+    "negation_added": {
+      "caught": 32,
+      "marked_unverified": 3,
+      "total": 38
+    },
+    "negation_dropped": {
+      "caught": 4,
+      "marked_unverified": 7,
+      "total": 17
+    },
+    "parties_swapped": {
+      "caught": 2,
+      "marked_unverified": 1,
+      "total": 12
+    },
+    "percent_changed": {
+      "caught": 0,
+      "marked_unverified": 0,
+      "total": 0
+    },
+    "period_changed": {
+      "caught": 23,
+      "marked_unverified": 0,
+      "total": 23
+    },
+    "unit_changed": {
+      "caught": 29,
+      "marked_unverified": 0,
+      "total": 29
+    },
+    "values_swapped": {
+      "caught": 3,
+      "marked_unverified": 0,
+      "total": 4
+    }
+  },
+  "false_alarms": [
+    {
+      "id": "cfr-024",
+      "alarms": [
+        {
+          "kind": "number",
+          "message": "\"16\" is not in the original.",
+          "source": null,
+          "rewrite": "16"
+        },
+        {
+          "kind": "duration",
+          "message": "\"18 years\" is not in the rewrite.",
+          "source": "18 years",
+          "rewrite": null
+        },
+        {
+          "kind": "duration",
+          "message": "\"16 years\" is not in the rewrite.",
+          "source": "16 years",
+          "rewrite": null
+        }
+      ]
+    },
+    {
+      "id": "cfr-026",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is negated; the rewrite says it is stated as fact.",
+          "source": "When you are not the only eligible child.",
+          "rewrite": "If your parents have more than one eligible child under 18 at home"
+        }
+      ]
+    },
+    {
+      "id": "cfr-038",
+      "alarms": [
+        {
+          "kind": "party",
+          "message": "In the original this is about the employee; in the rewrite it is about the employer.",
+          "source": "which must allow at least 15 calendar days after the employer's request)",
+          "rewrite": "The employer must allow at least 15 calendar days after asking for it."
+        },
+        {
+          "kind": "condition",
+          "message": "This exception is not in the rewrite.",
+          "source": "unless it is not practicable under the particular circumstances to do so despite the employee's diligent",
+          "rewrite": null
+        }
+      ]
+    },
+    {
+      "id": "cfr-063",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is required; the rewrite says it is allowed or possible.",
+          "source": "An institution that requires written confirmation",
+          "rewrite": "your bank may ask you to confirm it in writing within 10 business days."
+        }
+      ]
+    },
+    {
+      "id": "cfr-089",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is not allowed; the rewrite says it is required.",
+          "source": "An employee must notify the agency of the employee's election to substitute paid leave for leave without pay under this section prior to the date such paid leave commences",
+          "rewrite": "you must tell your agency before the paid leave starts."
+        }
+      ]
+    },
+    {
+      "id": "cfr-092",
+      "alarms": [
+        {
+          "kind": "duration",
+          "message": "The time period is the same, but a maximum became a minimum.",
+          "source": "104 hours",
+          "rewrite": "104 hours"
+        },
+        {
+          "kind": "obligation",
+          "message": "The rewrite adds a \"not\" that is absent from the original.",
+          "source": "the number of hours of sick leave he or she normally accrues during a leave year)",
+          "rewrite": "You cannot get more than 104 hours of sick leave in a leave year for these purposes."
+        }
+      ]
+    },
+    {
+      "id": "cfr-103",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is negated; the rewrite says it is stated as fact.",
+          "source": "and has not timely notified the requester",
+          "rewrite": "If the officer does tell you on time"
+        }
+      ]
+    },
+    {
+      "id": "cfr-106",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is negated; the rewrite says it is stated as fact.",
+          "source": "be received by the Department as soon as practicable and in no case less than five business days prior to the scheduled hearing date.",
+          "rewrite": "and at least five business days before the hearing date."
+        },
+        {
+          "kind": "duration",
+          "message": "The time period is the same, but a maximum became a minimum.",
+          "source": "five business days",
+          "rewrite": "five business days"
+        }
+      ]
+    }
+  ],
+  "misses": [
+    {
+      "id": "cfr-009",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-009",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-009",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-009",
+      "kind": "values_swapped",
+      "before": "15 days / 30 days",
+      "after": "30 days / 15 days"
+    },
+    {
+      "id": "cfr-015",
+      "kind": "negation_added",
+      "before": "must",
+      "after": "must not"
+    },
+    {
+      "id": "cfr-015",
+      "kind": "negation_added",
+      "before": "must",
+      "after": "must not"
+    },
+    {
+      "id": "cfr-015",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-015",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-019",
+      "kind": "negation_dropped",
+      "before": "will not",
+      "after": "will"
+    },
+    {
+      "id": "cfr-024",
+      "kind": "negation_dropped",
+      "before": "are not",
+      "after": "are"
+    },
+    {
+      "id": "cfr-024",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-024",
+      "kind": "limit_flipped",
+      "before": "at least",
+      "after": "at most"
+    },
+    {
+      "id": "cfr-024",
+      "kind": "parties_swapped",
+      "before": "If you are 18 or older, mentally competent and physically able, you must sign your own application.",
+      "after": "If we are 18 or older, mentally competent and physically able, we must sign our own application."
+    },
+    {
+      "id": "cfr-024",
+      "kind": "parties_swapped",
+      "before": " If you are at least 16 but under 18, you may sign it if you are mentally competent, have no court appointed representative, and are not in anyone else's care.",
+      "after": " If we are at least 16 but under 18, we may sign it if us are mentally competent, have no court appointed representative, and are not in anyone else's care."
+    },
+    {
+      "id": "cfr-026",
+      "kind": "limit_flipped",
+      "before": "more than",
+      "after": "less than"
+    },
+    {
+      "id": "cfr-031",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-034",
+      "kind": "negation_dropped",
+      "before": "does not",
+      "after": "does"
+    },
+    {
+      "id": "cfr-034",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-038",
+      "kind": "negation_dropped",
+      "before": "does not",
+      "after": "does"
+    },
+    {
+      "id": "cfr-038",
+      "kind": "negation_dropped",
+      "before": "could not",
+      "after": "could"
+    },
+    {
+      "id": "cfr-044",
+      "kind": "negation_dropped",
+      "before": "do not",
+      "after": "do"
+    },
+    {
+      "id": "cfr-044",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-044",
+      "kind": "limit_flipped",
+      "before": "no more than",
+      "after": "no less than"
+    },
+    {
+      "id": "cfr-044",
+      "kind": "limit_flipped",
+      "before": "more than",
+      "after": "less than"
+    },
+    {
+      "id": "cfr-046",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-046",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-048",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-059",
+      "kind": "negation_dropped",
+      "before": "do not",
+      "after": "do"
+    },
+    {
+      "id": "cfr-059",
+      "kind": "negation_added",
+      "before": "can",
+      "after": "cannot"
+    },
+    {
+      "id": "cfr-068",
+      "kind": "parties_swapped",
+      "before": "We will look into your complaint and fix any error promptly.",
+      "after": "You will look into our complaint and fix any error promptly."
+    },
+    {
+      "id": "cfr-068",
+      "kind": "parties_swapped",
+      "before": " If this takes us more than 10 business days, we will credit your account with the amount you think is wrong, so you can use the money while we finish.",
+      "after": " If this takes you more than 10 business days, you will credit our account with the amount us think is wrong, so us can use the money while you finish."
+    },
+    {
+      "id": "cfr-075",
+      "kind": "negation_dropped",
+      "before": "will not",
+      "after": "will"
+    },
+    {
+      "id": "cfr-077",
+      "kind": "limit_flipped",
+      "before": "up to",
+      "after": "at least"
+    },
+    {
+      "id": "cfr-077",
+      "kind": "parties_swapped",
+      "before": "If you ask for a review more than 1 year after the law or VA issue took effect, we may pay benefits for up to 1 year before the date we received your request.",
+      "after": "If we ask for a review more than 1 year after the law or VA issue took effect, you may pay benefits for up to 1 year before the date you received our request."
+    },
+    {
+      "id": "cfr-089",
+      "kind": "negation_dropped",
+      "before": "cannot",
+      "after": "can"
+    },
+    {
+      "id": "cfr-089",
+      "kind": "negation_added",
+      "before": "must",
+      "after": "must not"
+    },
+    {
+      "id": "cfr-089",
+      "kind": "parties_swapped",
+      "before": "If you want to use paid leave instead of leave without pay, you must tell your agency before the paid leave starts.",
+      "after": "If we want to use paid leave instead of leave without pay, we must tell our agency before the paid leave starts."
+    },
+    {
+      "id": "cfr-092",
+      "kind": "negation_dropped",
+      "before": "cannot",
+      "after": "can"
+    },
+    {
+      "id": "cfr-092",
+      "kind": "limit_flipped",
+      "before": "more than",
+      "after": "less than"
+    },
+    {
+      "id": "cfr-100",
+      "kind": "negation_added",
+      "before": "will",
+      "after": "will not"
+    },
+    {
+      "id": "cfr-103",
+      "kind": "negation_dropped",
+      "before": "will not",
+      "after": "will"
+    },
+    {
+      "id": "cfr-103",
+      "kind": "parties_swapped",
+      "before": "We will not charge fees if the FOIA Officer misses a time limit and has not told you in writing, on time, that there is an unusual circumstance.",
+      "after": "You will not charge fees if the FOIA Officer misses a time limit and has not told us in writing, on time, that there is an unusual circumstance."
+    },
+    {
+      "id": "cfr-106",
+      "kind": "negation_added",
+      "before": "can",
+      "after": "cannot"
+    },
+    {
+      "id": "cfr-106",
+      "kind": "limit_flipped",
+      "before": "at least",
+      "after": "at most"
+    },
+    {
+      "id": "cfr-106",
+      "kind": "limit_flipped",
+      "before": "up to",
+      "after": "at least"
+    },
+    {
+      "id": "cfr-106",
+      "kind": "limit_flipped",
+      "before": "up to",
+      "after": "at least"
+    },
+    {
+      "id": "cfr-106",
+      "kind": "parties_swapped",
+      "before": "You can get one delay of up to 90 more days if you ask in writing.",
+      "after": "We can get one delay of up to 90 more days if us ask in writing."
+    },
+    {
+      "id": "cfr-106",
+      "kind": "parties_swapped",
+      "before": " We must receive your request as soon as possible, and at least five business days before the hearing date.",
+      "after": " You must receive our request as soon as possible, and at least five business days before the hearing date."
+    },
+    {
+      "id": "cfr-108",
+      "kind": "negation_dropped",
+      "before": "must not",
+      "after": "must"
+    },
+    {
+      "id": "cfr-117",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-117",
+      "kind": "limit_flipped",
+      "before": "at least",
+      "after": "at most"
+    },
+    {
+      "id": "cfr-121",
+      "kind": "negation_dropped",
+      "before": "does not",
+      "after": "does"
+    },
+    {
+      "id": "cfr-125",
+      "kind": "parties_swapped",
+      "before": " You must get back all the money in your account within seven business days of asking, except the fees the service has earned under § 310.4(a)(5)(i)(A) through (C).",
+      "after": " We must get back all the money in our account within seven business days of asking, except the fees the service has earned under § 310.4(a)(5)(i)(A) through (C)."
+    }
+  ],
+  "rouge": {
+    "auc": 0.5935,
+    "score_after_planted_error": 0.9611
+  }
+}

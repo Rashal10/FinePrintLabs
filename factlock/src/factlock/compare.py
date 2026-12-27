@@ -70,7 +70,7 @@ _VALUE_KINDS_HIGH = ("date", "duration", "time", "money", "percent", "contact")
 def _same_value(a: Fact, b: Fact) -> Optional[str]:
     """'same', 'vague' when the rewrite is less precise, or None."""
     if a.kind != b.kind:
-        return None
+        return "same" if _same_age(a, b) or _same_age(b, a) else None
     if a.kind == "date" and a.value[0] == b.value[0] == "ymd":
         pairs = list(zip(a.value[1:], b.value[1:]))
         if any(x is not None and y is not None and x != y for x, y in pairs):
@@ -81,6 +81,12 @@ def _same_value(a: Fact, b: Fact) -> Optional[str]:
     if a.kind == "reference" and a.value[-1] == b.value[-1]:
         return "same"
     return "same" if a.value == b.value else None
+
+
+def _same_age(number: Fact, period: Fact) -> bool:
+    """'18 or older' means '18 years old or older'."""
+    return (number.kind == "number" and period.kind == "duration" and number.value[0] == "n"
+            and period.value == ("month", number.value[1] * 12) and "age" in number.context | period.context)
 
 
 def _conflict(a: Fact, b: Fact) -> Optional[str]:
@@ -227,15 +233,21 @@ def _score(a: Clause, b: Clause) -> float:
 
 def _excused(clause: Clause, match: Clause) -> bool:
     """'May be used only for X' says the same as 'must be used for X' or 'must not be used for Y'."""
-    return match.limited and not clause.limited and (clause.negated or match.force == "may") or (
-        clause.force == "must" and match.force == "may" and match.limited)
+    if match.only:
+        return clause.negated or match.force == "may"
+    if clause.only:
+        return match.negated
+    return match.limited and not clause.limited and clause.negated and match.exempts
 
 
 def _explained_elsewhere(match: Clause, clause: Clause, source: List[Clause]) -> bool:
     """True when the rewrite's statement agrees with a different part of the original at least as well."""
     mine, shared = _score(match, clause), len(match.stems & clause.stems)
+    if clause.head in match.stems:
+        source = [other for other in source if clause.head in other.stems]
     return any(other is not clause and _score(match, other) >= mine and len(match.stems & other.stems) >= shared
-               and (other.force == match.force or (clause.negated and not other.negated)) for other in source)
+               and (other.force == match.force or (clause.negated and not other.negated and other.force != "plain"))
+               for other in source)
 
 
 def _compare_clauses(source_text: str, rewrite_text: str) -> List[Finding]:
@@ -259,12 +271,13 @@ def _compare_clauses(source_text: str, rewrite_text: str) -> List[Finding]:
                     or (clause.negated and r.denies)]
         # A stray phrase must not excuse a contradiction in the clause that matches far better.
         against = max((len(r.stems & clause.stems) for r in near if r.force in _BREAKS[clause.force] and r not in agreeing), default=0)
-        agreeing = [r for r in agreeing if r.force != "plain" or len(r.stems & clause.stems) >= against]
+        agreeing = [r for r in agreeing if len(r.stems & clause.stems) >= (against if r.force == "plain" else against / 2)]
         match = agreeing[0] if agreeing else max(near, key=lambda r: len(r.stems & clause.stems))
         explained.add(id(match))
         there = _span(rewrite_text, match.start, match.end)
         if agreeing:
-            swapped = (clause.role and match.role and clause.role != match.role and match.role in source_roles
+            swapped = (clause.role and match.role and clause.role != match.role
+                       and (match.role in source_roles or {clause.role, match.role} == {"you", "we"})
                        and top >= STRONG)
             reversed_ = (clause.role is None and clause.recipient and clause.head == match.head
                          and match.role == clause.recipient and match.recipient and match.recipient != match.role)
@@ -280,7 +293,7 @@ def _compare_clauses(source_text: str, rewrite_text: str) -> List[Finding]:
                 findings.append(Finding(KEPT, "obligation", f"Both say this {_SAYS[clause.force]}.", source=where, rewrite=there))
         elif (match.force in _BREAKS[clause.force] and top >= STRONG and not _excused(clause, match)
               and not _explained_elsewhere(match, clause, source)
-              and (clause.force != "not" or clause.head in match.stems)):
+              and (clause.force != "not" or clause.head in match.stems or len(clause.stems & match.stems) >= 4)):
             findings.append(Finding(CHANGED, "obligation", f"The original says this {_SAYS[clause.force]}; "
                                     f"the rewrite says it {_SAYS[match.force]}.", source=where, rewrite=there))
         else:
@@ -295,9 +308,11 @@ def _compare_clauses(source_text: str, rewrite_text: str) -> List[Finding]:
                 findings.append(Finding(UNVERIFIED if tie else CHANGED, "party",
                                         f'The {role} is called both "you" and "we" in the rewrite.', source=where, rewrite=there))
 
+    findings += _read_backwards(source, rewrite, source_text, rewrite_text, findings)
+
     # The other direction: a "not" or a duty that the original never had.
     for clause in rewrite:
-        if id(clause) in explained or clause.force not in ("forbid", "not", "must"):
+        if id(clause) in explained or not clause.negated:
             continue
         ranked = sorted(((_score(clause, s), i, s) for i, s in enumerate(source)), key=lambda t: (-t[0], t[1]))
         here = _span(rewrite_text, clause.start, clause.end)
@@ -310,7 +325,59 @@ def _compare_clauses(source_text: str, rewrite_text: str) -> List[Finding]:
         if clause.negated and top >= STRONG and not clause.limited and not any(s.denies or s.negated or s.limited for s in near):
             findings.append(Finding(CHANGED, "obligation", 'The rewrite adds a "not" that is absent from the original.',
                                     source=_span(source_text, best.start, best.end), rewrite=here))
-    return findings
+    return findings + _leftovers(source, rewrite, source_text, rewrite_text, findings)
+
+
+def _agree(theirs: Clause, ours: Clause) -> bool:
+    return (ours.force == theirs.force or ours.force in _KEEPS.get(theirs.force, ()) or theirs.force in _KEEPS.get(ours.force, ())
+            or (theirs.denies and ours.negated) or (theirs.negated and ours.denies))
+
+
+def _read_backwards(source: List[Clause], rewrite: List[Clause], source_text: str, rewrite_text: str,
+                    found: List[Finding]) -> List[Finding]:
+    """Start from each strong statement in the rewrite and ask which part of the original it came from.
+
+    One long original sentence often becomes two short ones, and only the closest gets checked the other way.
+    """
+    out = []
+    flagged = {f.rewrite["start"] for f in found if f.status == CHANGED and f.rewrite}
+    for ours in rewrite:
+        if ours.force == "plain" or len(ours.stems) < 2 or ours.only:
+            continue
+        here = _span(rewrite_text, ours.start, ours.end)
+        ranked = sorted(((len(ours.stems & s.stems), _score(s, ours), i, s) for i, s in enumerate(source)), key=lambda t: (-t[0], t[3].force == "plain", -t[1], t[2]))
+        if not ranked or here["start"] in flagged:
+            continue
+        shared, score, _, best = ranked[0]
+        if shared < 3 and not ours.stems <= best.stems or score < MATCH or similarity(ours.stems, best.stems, ours.head) < MATCH:
+            continue
+        near = [s for n, _, _, s in ranked if n >= (shared if s.force == "plain" and best.force != "plain" else shared * 0.7)]
+        if any(_agree(s, ours) or s.only or s.limited and ours.negated for s in near):
+            continue
+        if ours.force in _BREAKS.get(best.force, ()) and not _excused(best, ours):
+            out.append(Finding(CHANGED, "obligation", f"The original says this {_SAYS[best.force]}; "
+                               f"the rewrite says it {_SAYS[ours.force]}.",
+                               source=_span(source_text, best.start, best.end), rewrite=here))
+    return out
+
+
+def _leftovers(source: List[Clause], rewrite: List[Clause], source_text: str, rewrite_text: str,
+               found: List[Finding]) -> List[Finding]:
+    """Every rule in the rewrite gets an answer. If nothing above spoke about it, say so instead of staying silent."""
+    covered = {f.rewrite["start"] for f in found if f.rewrite}
+    out = []
+    for ours in rewrite:
+        here = _span(rewrite_text, ours.start, ours.end)
+        if ours.force == "plain" or here["start"] in covered:
+            continue
+        ranked = sorted(((len(ours.stems & s.stems), _score(s, ours), -i) for i, s in enumerate(source)), reverse=True)
+        best = source[-ranked[0][2]] if ranked else None
+        if best is not None and ranked[0][1] >= STRONG and best.force == ours.force:
+            out.append(Finding(KEPT, "obligation", f"Both say this {_SAYS[ours.force]}.",
+                               source=_span(source_text, best.start, best.end), rewrite=here))
+        else:
+            out.append(Finding(UNVERIFIED, "obligation", "We could not confirm this rule from the original.", rewrite=here))
+    return out
 
 
 def _compare_conditions(source_text: str, rewrite_text: str) -> List[Finding]:
@@ -328,7 +395,10 @@ def _compare_conditions(source_text: str, rewrite_text: str) -> List[Finding]:
             continue
         near = max(clauses, key=lambda c: similarity(cond.stems, c.stems), default=None)
         mentioned = near is not None and similarity(cond.stems, near.stems) >= MATCH
-        if mentioned:
+        if mentioned and cond.kind == "exception" and "apply" in near.stems and near.force == "plain" and not near.negative:
+            findings.append(Finding(CHANGED, "condition", "The original makes an exception here; the rewrite says the rule applies.",
+                                    source=where, rewrite=_span(rewrite_text, near.start, near.end)))
+        elif mentioned:
             findings.append(Finding(UNVERIFIED, "condition", "Mentioned, but no longer worded as a condition or exception.",
                                     source=where, rewrite=_span(rewrite_text, near.start, near.end)))
         elif cond.kind == "exception" and not any(r.kind != "if" for i, r in enumerate(rewrite) if i not in used):

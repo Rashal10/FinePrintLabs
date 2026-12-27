@@ -217,11 +217,14 @@ _BOUNDS = {
             "exceed", "exceeds", "exceeding", "greater than", "longer than", "above", "on or after", "from",
             "beginning", "beginning on", "starting", "starting on", "starts on", "effective", "since", "older than"],
 }
-_FILLER = r"(?:period of|the|a|an|a total of|total of|a period of|approximately|about|midnight on|noon on|close of business on|end of|the end of|as of|on|of)"
+_FILLER = r"(?:period of|initial|first|additional|further|the|a|an|a total of|total of|a period of|approximately|about|midnight on|noon on|close of business on|end of|the end of|as of|on|of)"
 _BOUND_RX = [(name, len(phrase), re.compile(rf"\b{re.escape(phrase)}\s+(?:{_FILLER}\s+){{0,2}}[±+]?$", re.I))
              for name, phrases in _BOUNDS.items() for phrase in phrases]
-_AFTER_BOUND = [("min", re.compile(r"^\s*(?:or|and)\s+(?:more|longer|older|over|later|after|above)\b", re.I)),
-                ("max", re.compile(r"^\s*(?:or|and)\s+(?:less|fewer|under|earlier|before|sooner|younger)\b|^\s*(?:max\b|maximum|at most|or below)", re.I))]
+_NEGATED_LIMIT = re.compile(
+    r"\b(?:not|cannot|can't|never|won't|in\s+no\s+(?:case|event))\s+(?:(?!(?:if|when|who|that|unless|and|or|because)\b)[\w']+\s+){0,4}?"
+    rf"(?:more|less|fewer|greater|longer|later)\s+than\s+(?:{_FILLER}\s+){{0,2}}$", re.I)
+_AFTER_BOUND = [("min", re.compile(r"^(?:\s+of\s+age|\s+old)?\s*(?:or|and)\s+(?:more|longer|older|over|later|after|above)\b|^\s*-?\s*minimum\b", re.I)),
+                ("max", re.compile(r"^(?:\s+of\s+age|\s+old)?\s*(?:or|and)\s+(?:less|fewer|under|earlier|before|sooner|younger)\b|^\s*(?:max\b|maximum|at most|or below)", re.I))]
 _RELATION = [("before", re.compile(r"^(?:\s+(?:written|advance|prior))*(?:\s+notice)?\s+(?:before|prior\s+to|in\s+advance|ahead\s+of|until)\b|^'?\s+(?:advance|prior)\b", re.I)),
              ("after", re.compile(r"^\s+(?:after|from|of|following|since)\b", re.I))]
 _PER = re.compile(rf"^\s*(?:(?:per|a|an|each|every|/)\s*(?:calendar\s+)?({_PERIOD})\b|(hourly|daily|weekly|monthly|quarterly|yearly|annually)\b)", re.I)
@@ -236,6 +239,8 @@ def _qualify(fact: Fact, text: str, sentence: Tuple[int, int]) -> None:
         hits = [(length, name) for name, length, rx in _BOUND_RX if rx.search(before)]
         if hits:
             fact.bound = max(hits)[1]
+            if _NEGATED_LIMIT.search(before):  # "you cannot get more than 104 hours" sets a maximum
+                fact.bound = "min" if re.search(r"(?:less|fewer)\s+than", before[-30:], re.I) else "max"
         else:
             fact.bound = next((name for name, rx in _AFTER_BOUND if rx.search(after)), None)
     if fact.kind in ("money", "percent"):

@@ -1,57 +1,42 @@
 # LanguageSystemsLab
 
-Independent research exploring **constraint-aware language model fine-tuning** for high-stakes text domains where standard approaches fail to preserve semantic fidelity.
+Independent research exploring **constraint-aware language model fine-tuning** for high-stakes text, where dropping one date, dose or condition can make a fluent summary useless.
+
+Both projects are **work in progress**. The code is here to train and experiment with, but there are no reproduced results yet. Each project's README lists what works and what doesn't.
 
 ---
 
 ## Research Projects
 
-### ClicNotes — Clinical Summarization with Resource-Efficient Fine-tuning
+### [ClicNotes](ClicNotes/) — Clinical Summarization with QLoRA
 
-Discharge notes in EHR systems are unstructured and verbose, creating cognitive burden for downstream clinicians. This project investigates **parameter-efficient fine-tuning** of LLaMA 3 8B using QLoRA (4-bit NF4 quantization + low-rank adaptation) for structured clinical summarization.
+Discharge notes in EHR systems are unstructured and verbose, creating cognitive burden for downstream clinicians. This project fine-tunes LLaMA 3 8B Instruct for structured clinical summarization.
 
-**SOTA Features:**
-- **QLoRA (4-bit NF4)** — Latest quantization method enabling 8B parameter training on 6GB VRAM
-- **LLaMA 3 Architecture** — Meta's most recent open-weight foundation model with improved reasoning
-- **PEFT/LoRA** — Parameter-efficient fine-tuning avoiding full model weight updates
-- **TRL SFTTrainer** — HuggingFace's supervised fine-tuning framework with gradient checkpointing
-- **Flash Attention 2** — Memory-efficient attention for longer clinical context windows
+- **QLoRA** — 4-bit NF4 quantization with LoRA adapters, via PEFT and bitsandbytes
+- **TRL SFTTrainer** — supervised fine-tuning with gradient checkpointing, with loss computed only on the summary
+- **Data loaders** — Asclepius (open), MIMIC-III (credentialed) and a small synthetic sample
+- **Evaluation** — ROUGE-1/2/L and METEOR
 
-**Technical Contributions:**
-- Demonstrated effective fine-tuning on consumer-grade hardware (6GB VRAM) via aggressive quantization
-- Benchmarked on Asclepius and MIMIC-III; evaluated using ROUGE-L and METEOR
-- Explored prompt engineering for section-aware extraction (chief complaint, hospital course, discharge instructions)
+### [AmbiGov](AmbiGov/) — Simplifying Legal and Bureaucratic Text
 
----
+Text simplification models are usually optimized for fluency, and can drop the elements that matter most: dates that set deadlines, modal verbs that signal obligation, and clauses that create exceptions.
 
-### AmbiGov — Loss-Constrained Simplification for Legal Text
-
-Text simplification models optimize fluency metrics (BLEU, SARI) but routinely drop semantically critical elements—dates defining deadlines, modal verbs indicating obligation strength, conditional clauses establishing exceptions. In legal/bureaucratic documents, such omissions invalidate utility.
-
-**SOTA Features:**
-- **Custom Composite Loss** — Novel `L = L_lm × w_section + α × L_omission` extending standard cross-entropy
-- **Section-Aware Weighting** — Dynamic loss scaling based on document structure (deadlines > preamble)
-- **Multi-Objective Optimization** — Jointly optimizes fluency, compression, and element preservation
-- **Differentiable Element Matching** — Soft matching for gradient flow through discrete element detection
-- **T5/BART Encoder-Decoder** — Transformer architectures proven for abstractive reformulation
-
-**Technical Contributions:**
-- Proposed a composite loss function with section-aware weighting
-- Critical element extraction via pattern matching for dates, legal modals, and conditional markers
-- Achieved **94.2% element recall** at 58% compression with +4.2 grade-level improvement
-
-**Ablation:** Omission penalty α=0.3 optimally balances preservation vs. compression; α=0 yields only 71.3% recall.
+- **Critical element extraction** — pattern matching for dates, legal terms and conditional markers
+- **Section-aware weighting** — loss scaled by section type (deadlines > general text)
+- **Omission penalty** — a score for elements missing from the output. It is reported in the loss but does not influence training yet
+- **T5/BART** — encoder-decoder models from Hugging Face
 
 ---
 
 ## Methods & Tools
 
-| Area         | Stack                                          |
-|--------------|------------------------------------------------|
-| Models       | LLaMA 3 8B, T5, BART                           |
-| Fine-tuning  | QLoRA, PEFT, bitsandbytes, TRL (SFTTrainer)    |
-| Evaluation   | ROUGE-1/2/L, METEOR, custom element recall     |
-| Hardware     | RTX 3060 (6GB), gradient checkpointing enabled |
+| Area         | Stack                                             |
+|--------------|---------------------------------------------------|
+| Models       | LLaMA 3 8B Instruct, FLAN-T5 (BART-compatible)    |
+| Fine-tuning  | QLoRA, PEFT, bitsandbytes, TRL (SFTTrainer)       |
+| Evaluation   | ROUGE-1/2/L, METEOR, custom element recall        |
+
+The two projects need different library versions, so use a separate virtual environment for each.
 
 ---
 

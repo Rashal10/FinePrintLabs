@@ -1,29 +1,45 @@
 # AmbiGov
 
-**Loss-Constrained Document Simplification for Bureaucratic Text**
+**Document Simplification for Bureaucratic Text**
 
-Standard text simplification optimizes for fluency alone. This fails for legal/bureaucratic text where specific elements carry binding weight—dates define deadlines, "shall" indicates obligation, "unless" establishes exceptions. Dropping these during simplification destroys the document's utility.
+Standard text simplification optimizes for fluency. That is risky for legal and bureaucratic text, where specific elements carry binding weight: dates define deadlines, "shall" indicates obligation, "unless" establishes exceptions.
 
-## Key Features
+> **Status: work in progress.** The training and inference pipeline runs, but there are no reproduced results yet, and the omission penalty does not influence training. See [Known limitations](#known-limitations).
 
-- **Loss-Constrained Rewriting**: Custom loss function penalizes omission of critical elements
-- **Section-Aware Weighting**: Different document sections (deadlines, obligations) get different loss weights
-- **Critical Element Extraction**: Regex + keyword matching for dates, legal terms, conditions
-- **94.2% Element Recall**: Near-perfect preservation of legally binding information
-- **58% Compression**: Significant length reduction while maintaining utility
+## Features
 
-## How It Works
+- **Critical element extraction** — regex and keyword matching for dates, legal terms and conditions
+- **Section-aware weighting** — loss is scaled by section type (deadlines, obligations, ...)
+- **Omission penalty** — scores how many critical elements are missing from the output
+- **Preservation report** — shows which elements an output kept or lost
 
-The model learns to simplify text while being penalized for dropping important information:
+## Setup
 
-**Step 1**: Extract critical elements from source text (dates, legal terms, conditions)
+```bash
+cd AmbiGov
+pip install -r requirements.txt
+pip install -e .
+```
 
-**Step 2**: Generate simplified output using T5/BART
+## Usage
 
-**Step 3**: Compare elements in output vs source—penalize missing ones
+```bash
+# Smoke test: small model, generated dummy data
+python scripts/train.py --config configs/test.yaml --create-dummy
 
-**Step 4**: Apply higher penalties for important sections (deadlines > general preamble)
+# Your own data: JSONL with "source" and "target" fields
+python scripts/train.py --train-data train.jsonl --val-data val.jsonl
 
+# Simplify text and report what was preserved
+python scripts/inference.py --config configs/test.yaml --checkpoint checkpoints/best.pt \
+    --input "The applicant shall submit the form no later than April 15, 2024." \
+    --show-preservation
+
+# Tests
+python -m pytest
+```
+
+Use the same `--config` for inference as for training. The dummy data repeats three sentences, so it only checks that the pipeline runs.
 
 ## Loss Function
 
@@ -31,13 +47,12 @@ The model learns to simplify text while being penalized for dropping important i
 L_total = L_lm × w_section + α × L_omission
 ```
 
-| Component  | Description                                 |
-|------------|---------------------------------------------|
-| L_lm       | Standard language model cross-entropy       |
-| w_section  | Section weight(deadlines:2.0, general:0.8)  |
-| L_omission | Penalty for missing dates,terms conditions  |
-| α          | Omission weight (default: 0.3)              |
-
+| Component  | Description                                                    |
+|------------|----------------------------------------------------------------|
+| L_lm       | Standard cross-entropy, ignoring padding                       |
+| w_section  | Section weight (deadlines: 2.0, general: 0.8)                  |
+| L_omission | Penalty for missing dates, terms and conditions (no gradient)  |
+| α          | Omission weight (default: 0.3)                                 |
 
 ## Critical Elements
 
@@ -47,34 +62,19 @@ L_total = L_lm × w_section + α × L_omission
 | Legal Terms | shall, must, notwithstanding       | Indicate obligation level     |
 | Conditions  | if, unless, provided that          | Define exceptions and scope   |
 
-
-## Results
-
-| Metric                     |      Score       |
-|----------------------------|------------------|
-| Critical Element Recall    |      94.2%       |
-| Date Preservation          |      97.1%       |
-| Compression Ratio          |      0.58        |
-| Readability Improvement    |      +4.2 grades |
-
-The model preserves 97% of dates while compressing documents to 58% of original length.
-
 ## Example
 
-**Before** (Grade 16):
+A hand-written pair from the [sample documents](examples/sample_documents/), showing the goal rather than model output:
+
+**Before:**
 > The applicant shall submit Form 1040-EZ no later than April 15, 2024, unless a valid extension has been filed pursuant to Section 6081.
 
-**After** (Grade 8):
+**After:**
 > Submit Form 1040-EZ by April 15, 2024. You can file for an extension under Section 6081.
 
-✓ Preserved: Form number, deadline, section reference, extension condition
+## Known limitations
 
-## Ablation Study
-
-| α (omission weight) | Element Recall | Compression |
-|---------------------|----------------|-------------|
-|     0.0             |     71.3%      |   0.42      |
-|     0.3             |     94.2%      |   0.58      |
-|     0.5             |     96.1%      |   0.73      |
-
-Higher α improves preservation but reduces compression. α=0.3 balances both.
+- **The omission penalty does not train the model.** It is computed from decoded text, so it has no gradient. Changing α changes the reported loss, and so which checkpoint is saved as `best`, but not the weights learned.
+- **Element recall compares exact wording.** Rewriting "no later than" as "by" counts as a loss, so good simplifications score low: the five hand-written sample targets score 13.8% overall.
+- **Some errors are not detected.** Money, percentages, form numbers and section references are not extracted, and negation is not checked.
+- **Section types come from substring matching**, so "feedback" matches "fee" and "baby" matches "by".

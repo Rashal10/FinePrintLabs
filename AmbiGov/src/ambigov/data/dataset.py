@@ -96,10 +96,13 @@ class SimplificationDataset(Dataset):
             return_tensors="pt",
         )
         
+        # -100 is ignored by the cross-entropy loss, so padding isn't trained on
+        labels = target_enc["input_ids"].masked_fill(target_enc["attention_mask"] == 0, -100)
+        
         return {
             "input_ids": source_enc["input_ids"].squeeze(0),
             "attention_mask": source_enc["attention_mask"].squeeze(0),
-            "labels": target_enc["input_ids"].squeeze(0),
+            "labels": labels.squeeze(0),
             "source_text": example.source,
             "section_type": example.section_type,
             "critical_elements": example.critical_elements,

@@ -23,7 +23,7 @@ def main():
     model = SimplificationModel(config)
     
     if args.checkpoint:
-        checkpoint = torch.load(args.checkpoint, map_location="cpu")
+        checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
         model.load_state_dict(checkpoint["model_state"])
         print(f"Loaded checkpoint: {args.checkpoint}")
     

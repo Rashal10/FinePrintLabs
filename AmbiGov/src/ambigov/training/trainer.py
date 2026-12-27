@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from typing import Optional, Dict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 import torch
 from torch.utils.data import DataLoader
@@ -160,18 +160,18 @@ class Trainer:
             "model_state": self.model.state_dict(),
             "optimizer_state": self.optimizer.state_dict(),
             "scheduler_state": self.scheduler.state_dict(),
-            "training_state": self.state,
-            "config": self.config,
+            "training_state": asdict(self.state),
+            "config": asdict(self.config),
         }, path)
         
         print(f"Saved checkpoint: {path}")
     
     def load_checkpoint(self, path: str):
-        checkpoint = torch.load(path, map_location=self.device)
+        checkpoint = torch.load(path, map_location=self.device, weights_only=True)
         
         self.model.load_state_dict(checkpoint["model_state"])
         self.optimizer.load_state_dict(checkpoint["optimizer_state"])
         self.scheduler.load_state_dict(checkpoint["scheduler_state"])
-        self.state = checkpoint["training_state"]
+        self.state = TrainingState(**checkpoint["training_state"])
         
         print(f"Loaded checkpoint: {path}")

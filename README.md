@@ -35,7 +35,7 @@ python web/build.py
 python -m http.server 8000 --directory web/dist
 ```
 
-Then open http://localhost:8000. The first build downloads about 14 MB. No GPU or server is needed, also after publishing.
+Then open http://localhost:8000. The first build downloads about 14 MB. No GPU or server is needed, also after publishing. The site uses Pyodide, PDF.js, Schibsted Grotesk and Source Serif 4; their licences are published with it in `vendor/`.
 
 ### Publish it
 

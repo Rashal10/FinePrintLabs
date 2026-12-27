@@ -15,6 +15,10 @@ MATCH = 0.5    # enough shared words to call two clauses the same statement
 STRONG = 0.62  # enough to accuse the rewrite of changing it
 
 
+# These checks failed our own accuracy bar on unseen text, so they are shown as "check this", not as errors.
+EXPERIMENTAL = ("obligation", "party", "condition")
+
+
 @dataclass
 class Finding:
     status: str
@@ -23,6 +27,10 @@ class Finding:
     severity: str = "high"
     source: Optional[Dict] = None   # {"text", "start", "end"} in the original
     rewrite: Optional[Dict] = None  # the same, in the rewrite
+
+    @property
+    def experimental(self) -> bool:
+        return self.kind in EXPERIMENTAL
 
 
 @dataclass
@@ -36,20 +44,29 @@ class Report:
 
     @property
     def alarms(self) -> List[Finding]:
+        """Everything worth the reader's attention, including experimental checks."""
         return [f for f in self.findings if f.status in ALARMS and f.severity == "high"]
 
     @property
+    def problems(self) -> List[Finding]:
+        """Alarms about amounts, dates and other values: the checks that passed our tests."""
+        return [f for f in self.alarms if not f.experimental]
+
+    @property
     def verdict(self) -> str:
-        """problems, review, clear, or empty. Never a promise that the rewrite is correct."""
+        """problems, warnings, review, clear, or empty. Never a promise that the rewrite is correct."""
         if not self.findings:
             return "empty"
-        if self.alarms:
+        if self.problems:
             return "problems"
+        if self.alarms:
+            return "warnings"
         return "clear" if all(f.status == KEPT for f in self.findings) else "review"
 
     def to_dict(self) -> Dict:
         return {"verdict": self.verdict, "counts": self.counts,
-                "findings": [asdict(f) for f in self.findings]}
+                "findings": [{**asdict(f), "experimental": f.experimental, "alarm": f in self.alarms}
+                             for f in self.findings]}
 
 
 def _span(text: str, start: int, end: int) -> Dict:
@@ -70,7 +87,11 @@ _VALUE_KINDS_HIGH = ("date", "duration", "time", "money", "percent", "contact")
 def _same_value(a: Fact, b: Fact) -> Optional[str]:
     """'same', 'vague' when the rewrite is less precise, or None."""
     if a.kind != b.kind:
-        return "same" if _same_age(a, b) or _same_age(b, a) else None
+        if _same_age(a, b) or _same_age(b, a):
+            return "same"
+        # "thirty (30) instead of fifty (50) days" leaves out the first unit.
+        bare = b.kind == "number" and b.value[0] == "n" and a.kind in ("duration", "percent", "money")
+        return "vague" if bare and a.amount == b.value[1] else None
     if a.kind == "date" and a.value[0] == b.value[0] == "ymd":
         pairs = list(zip(a.value[1:], b.value[1:]))
         if any(x is not None and y is not None and x != y for x, y in pairs):

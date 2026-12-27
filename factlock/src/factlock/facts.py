@@ -22,6 +22,7 @@ class Fact:
     relation: Optional[str] = None  # durations: "before" or "after" an event
     context: frozenset = field(default_factory=frozenset)  # words nearby
     near: frozenset = field(default_factory=frozenset)     # words in the same phrase
+    amount: Optional[float] = None  # the number as written, before units are converted
 
 
 # One-to-one replacements only, so positions still match the text the user pasted.
@@ -89,6 +90,7 @@ _PATTERNS = [
     ("contact", "phone", _rx(r"(?<![\d-])(?:\+?1[-. ])?(?:\(\d{3}\)\s*|\d{3}[-. ])\d{3}[-. ]\d{4}(?!\d)")),
     ("reference", "cite", _rx(r"\b(?P<title>\d+)\s+(?P<code>U\.?\s?S\.?\s?C\.?|C\.?\s?F\.?\s?R\.?)\s*(?:§+|sec\.?|section|part)?\s*(?P<id>\d[\w.-]*\w|\d)(?P<sub>(?:\(\w+\))*)")),
     ("reference", "named", _rx(r"(?:\b(?P<label>sections?|sec\.|forms?|title|articles?|part|chapter|clauses?|paragraphs?|notice|schedule|rule|exhibit|appendix|publication|pub\.|regulation)|(?P<sign>§+))\s*(?P<id>[a-z]{0,3}-?\d[\w-]*(?:\.\d[\w-]*)*|[A-Z]{1,3}(?:-\w+)?(?![\w']))(?P<sub>(?:\(\w{1,4}\))*)")),
+    ("reference", "para", _rx(r"\b(?:sub)?paragraphs?\s+(?P<sub>(?:\(\w{1,4}\))+)")),
     ("date", "iso", _rx(r"\b(?P<y>\d{4})[-/](?P<m>\d{1,2})[-/](?P<d>\d{1,2})\b")),
     ("date", "slash", _rx(r"\b(?P<a>\d{1,2})[/-](?P<b>\d{1,2})[/-](?P<y>\d{4}|\d{2})\b")),
     ("date", "mdy", _rx(rf"\b(?P<mon>{_MONTH})\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?\b(?!\s*[%:])(?:,?\s+(?P<y>\d{{4}})\b)?")),
@@ -136,6 +138,8 @@ def _normalize(kind: str, form: str, match) -> Optional[tuple]:
         return (form, value)
     if kind == "reference":
         sub = (g["sub"] or "").lower()
+        if form == "para":
+            return ("paragraph", sub)
         if form == "cite":
             return (re.sub(r"[^a-z]", "", g["code"].lower()), g["title"], g["id"].lower() + sub)
         label = "section" if g["sign"] else g["label"].lower().rstrip(".")
@@ -211,9 +215,9 @@ _BOUNDS = {
             "no greater than", "at most", "up to", "a maximum of", "maximum of", "maximum", "max", "within",
             "before", "by", "until", "till", "prior to", "on or before", "less than", "under", "below", "fewer than",
             "capped at", "limited to", "not above", "not be more than", "not be over", "cannot be more than",
-            "can't be more than", "cannot be over", "can't be over", "due", "due on", "ends", "ends on", "expires", "expires on", "through"],
+            "can't be more than", "not above", "never more than", "cannot be over", "can't be over", "due", "due on", "ends", "ends on", "expires", "expires on", "through"],
     "min": ["not less than", "no less than", "no fewer than", "not fewer than", "no earlier than", "not earlier than",
-            "no sooner than", "at least", "a minimum of", "minimum of", "minimum", "more than", "over", "after",
+            "no sooner than", "not below", "never below", "no lower than", "not lower than", "no smaller than", "at least", "a minimum of", "minimum of", "minimum", "more than", "over", "after",
             "exceed", "exceeds", "exceeding", "greater than", "longer than", "above", "on or after", "from",
             "beginning", "beginning on", "starting", "starting on", "starts on", "effective", "since", "older than"],
 }
@@ -265,7 +269,7 @@ def extract(text: str) -> List[Fact]:
     taken = [False] * len(text)
     spans = sentences(text)
     # List markers are layout, not facts.
-    for marker in re.finditer(r"(?m)^\s*(?:\(?\d{1,2}[.)]|[-*•])(?=\s)|(?<![\w)] )(?<!\w)\(\d{1,2}\)(?=\s+[a-z])", text):
+    for marker in re.finditer(r"(?m)^\s*(?:\(?\d{1,2}[.)]|[-*•])(?=\s)|(?<![\w)] )(?<![\w)])\(\d{1,2}\)(?=\s+[a-z])", text):
         for i in range(marker.start(), marker.end()):
             taken[i] = True
     facts: List[Fact] = []
@@ -282,7 +286,9 @@ def extract(text: str) -> List[Fact]:
                 continue  # "Friday, April 15" is one date
             for i in range(start, end):
                 taken[i] = True
-            facts.append(Fact(kind, value, text[start:end], start, end))
+            groups = match.groupdict()
+            written = _number(match) if any(groups.get(k) for k in ("paren", "digits", "word")) else None
+            facts.append(Fact(kind, value, text[start:end], start, end, amount=written))
     facts.sort(key=lambda f: f.start)
     for fact in facts:
         sentence = next((s for s in spans if s[0] <= fact.start < s[1]), (0, len(text)))

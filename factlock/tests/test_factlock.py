@@ -25,6 +25,8 @@ def values(text, kind):
     ("Interest of 6.5 percent.", "percent", (6.5,)),
     ("See Section 12(b).", "reference", ("section", "12(b)")),
     ("Use Form W-2.", "reference", ("form", "w-2")),
+    ("See § 668.187(a)(1) that applies.", "reference", ("section", "668.187(a)(1)")),
+    ("As paragraph (a)(1)(ii) requires.", "reference", ("paragraph", "(a)(1)(ii)")),
     ("Call 1-800-555-0199.", "contact", ("phone", "8005550199")),
 ])
 def test_values_are_normalized(text, kind, value):
@@ -64,6 +66,8 @@ def test_words_and_digits_that_disagree():
     ("Leave may not exceed 104 hours per year.", "You cannot take more than 104 hours of leave per year."),
     ("If you are 18 years old or older, you must sign.", "If you are 18 or older, you must sign."),
     ("Funds shall be used only for repairs.", "The money may be used only for repairs."),
+    ("You have fifty (50) days, rather than thirty (30) days, to ship.", "You have 50 days instead of 30 to ship."),
+    ("The rate may be lowered to no less than 75 percent.", "The rate may be lowered, but not below 75 percent."),
     ("Customers may opt out at no cost.", "Customers can opt out for free."),
     ("A request must arrive in no case less than five days before the hearing.", "Your request must arrive at least five days before the hearing."),
 ])
@@ -97,6 +101,14 @@ def test_verdict_never_promises_more_than_was_checked():
     assert check("Hello there.", "Hi.").verdict == "empty"
     assert check("You must sign the form.", "Lovely weather today.").verdict == "review"
     assert check("Pay $25 by May 1.", "Pay $25 by May 1.").verdict == "clear"
+
+
+def test_only_tested_checks_are_called_problems():
+    assert check("The fee is $25.", "The fee is $250.").verdict == "problems"
+    report = check("The tenant shall not enter the garage.", "The tenant shall enter the garage.")
+    assert report.verdict == "warnings"
+    assert report.alarms and not report.problems
+    assert all(f["experimental"] for f in report.to_dict()["findings"] if f["alarm"])
 
 
 def test_every_rule_in_the_rewrite_gets_an_answer():

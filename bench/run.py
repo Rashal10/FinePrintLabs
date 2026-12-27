@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "factlock" / "src"))
 
 from factlock import check  # noqa: E402
+from factlock.compare import EXPERIMENTAL  # noqa: E402
 from factlock.mutate import mutate  # noqa: E402
 
 # The launch gates cover the errors that hurt people most.
@@ -70,6 +71,7 @@ def evaluate(rows, verbose=False):
         "false_alarm_rate": round(len(false_alarms) / max(1, len(rows)), 4),
         "facts_confirmed": round(kept / max(1, facts), 4),
         "by_kind": {k: {"caught": caught[k], "marked_unverified": hinted[k], "total": total[k]} for k in sorted(total)},
+        "false_alarm_rate_values": round(sum(any(a["kind"] not in EXPERIMENTAL for a in f["alarms"]) for f in false_alarms) / max(1, len(rows)), 4),
         "false_alarms": false_alarms,
         "misses": misses,
     }
@@ -111,6 +113,7 @@ def main():
     print(f"{result['pairs']} pairs, {result['planted_errors']} planted errors")
     print(f"caught {result['caught']:.1%} | critical {result['caught_critical']:.1%} of {result['critical_errors']} | "
           f"no warning at all {result['silent']:.1%} | false alarms on {result['false_alarm_rate']:.1%} of good rewrites | facts confirmed {result['facts_confirmed']:.1%}")
+    print(f"value checks alone: false alarms on {result['false_alarm_rate_values']:.1%} of good rewrites")
     print("gates:", {g: f"{n['caught']}/{n['total']}" for g, n in result["groups"].items()})
     for kind, n in result["by_kind"].items():
         print(f"  {kind:20} {n['caught']:4}/{n['total']:<4} (+{n['marked_unverified']} marked unverified)")

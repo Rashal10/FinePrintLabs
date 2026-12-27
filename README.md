@@ -1,79 +1,131 @@
-# LanguageSystemsLab
+# TLDRx
 
-AI can rewrite a letter in plain words. Almost nothing tells you **whether it quietly changed a deadline, an amount or a "not"**. This repo is about that problem.
+**TL;DR for clinical notes.** Part of [FinePrintLabs](#the-other-project). It was called ClicNotes before.
 
-## [FactLock](factlock/): did the rewrite change the facts?
+Fine-tuning a small open model (**Qwen3 1.7B** by default) for clinical note summarization using **QLoRA** (4-bit quantization + LoRA). The goal is to turn verbose discharge notes into structured summaries.
 
-Give it an original and a rewrite from any AI or person. It lists which amounts, dates, periods and rules were kept, changed, dropped or invented. It is plain Python with fixed rules and no AI model, so it runs inside a web page and your text never leaves your device.
+> **Status: work in progress.** No trained model or reproduced results yet. Research code only, not for clinical use. See [Known limitations](#known-limitations).
 
-**The website** ([`web/`](web/)) is for anyone with a lease, contract or official letter:
+## Features
 
-- **Read a document:** open a PDF, Word file, photo or scan. The most urgent deadline comes first, then clauses to watch out for, a receipt of what it costs, and a checklist of duties
-- **Write back:** ready letters to cancel, ask for more time to pay, disagree, or ask questions before signing. They are fixed templates filled from the document; you check and send them
-- **Compare versions:** every changed amount, date and rule between two versions
-- **Check a summary:** mistakes marked in both texts
-- **Accuracy:** all test results, including every miss, and a game where you try to fool it
+- **Clinical NLP** — Prompts for chief complaint, hospital course, diagnoses, and follow-up plan
+- **Memory Efficient** — 4-bit quantization via bitsandbytes, with gradient checkpointing
+- **Multiple Datasets** — Supports Asclepius (open), MIMIC-III (credentialed), or custom data
+- **Configurable** — Python dataclass presets for model, training, and LoRA hyperparameters
 
-![FactLock home page](web/src/share.png)
+## Example
 
-After the first visit it also works offline and can be installed like an app. Photos are read on the device too.
+An illustration of the intended format, not model output:
 
-**How well it finds clauses.** Lawyers marked the important clauses in the [CUAD](https://www.atticusprojectai.org/cuad) contracts (CC BY 4.0). On 98 it had not been tuned on, it found 91 of the 119 we looked for:
+**Input:** *65-year-old male with HTN, DM2 presents with chest pain. Troponin 2.5. Underwent cardiac cath showing 90% LAD stenosis, s/p DES placement. Discharge on DAPT, statin, beta-blocker...*
 
-| Clause | Found |
-|---|---|
-| How the contract is renewed or extended | 16 of 25 |
-| The deadline to stop a renewal | 13 of 15 |
-| Ending it early without a reason | 24 of 28 |
-| Limits on what they owe you | 31 of 40 |
-| Penalties and termination fees | 7 of 11 |
+**Output:**
+> **Chief Complaint:** Chest pain  
+> **Hospital Course:** NSTEMI, treated with PCI/DES to LAD  
+> **Discharge:** Stable, cardiology follow-up in 2 weeks
 
-It also marks too much: where the lawyers marked no such clause, it still pointed at something 152 of 371 times. Most of those counts come from the two rows where any deadline counts as a match. These are business contracts. Leases, letters, costs and photo reading have not been measured on real documents.
 
-**How well it checks a summary.** We planted errors in good rewrites of US federal regulations it had not seen:
+## Tech Stack
 
-| | Test 1 | Test 2 | Our bar | |
-|---|---|---|---|---|
-| Changed amounts, dates, periods and percentages caught | 52 of 52 | 63 of 63 | 95% | Passed |
-| Good rewrites with a false alarm on a value | 9.7% | 7.1% | 10% | Passed |
-| A wrong "not" caught | 65% | 59% | 95% | **Failed** |
-| "At least" / "at most" flips caught | 8 of 18 | 10 of 17 | 95% | **Failed** |
+| Components  | Implementation                            |
+|-------------|-------------------------------------------|
+| Base Model  | Qwen3 1.7B (Apache 2.0), or another chat model with `--model_name` |
+| Fine-tuning | QLoRA via PEFT + bitsandbytes (4-bit NF4) |
+| Training    | SFTTrainer from TRL                       |
+| Metrics     | ROUGE-1/2/L, METEOR                       |
 
-Checks on "must", "may" and "not" are therefore labelled experimental in the tool. An AI wrote both the rules and the test rewrites, and no person has checked the pairs yet. [Full results and limits](factlock/README.md).
+## Setup
 
-This is a beta. It is information, not legal advice.
-
-### Run the website on your computer
+Needs Python 3.10+ and a CUDA build of PyTorch 2.8+. Use a virtual environment.
 
 ```bash
-python web/build.py
-python -m http.server 8000 --directory web/dist
+pip install -r requirements.txt
 ```
 
-Then open http://localhost:8000. The first build downloads about 21 MB. No GPU or server is needed, also after publishing. The site uses Pyodide, PDF.js, Tesseract, Schibsted Grotesk and Source Serif 4; their licences are published with it in `vendor/`.
+The default model needs no account. For a gated model such as LLaMA 3, copy `.env.example` to `.env` and add your `HF_TOKEN`. If you share a model built on LLaMA 3, its licence has naming and attribution rules.
 
-### Publish it
+**GPU memory has not been measured yet.** If you run out, lower `--max_seq_length` or `--batch_size`.
 
-It is hosted free on GitHub Pages and only changes when you start the publish step by hand.
-
-1. In the repo on GitHub: **Settings > Pages > Source: GitHub Actions** (once).
-2. **Actions > Publish website > Run workflow**, on the `main` branch.
-
-## The two model projects
-
-Both are **unfinished**: the training code runs and is tested on tiny models, but neither has been trained at full size, so there are no model results yet.
-
-- **[AmbiGov](AmbiGov/)** fine-tunes FLAN-T5 to put legal and government text in plain words, and uses FactLock to measure whether the facts survive.
-- **[ClicNotes](ClicNotes/)** fine-tunes a small model (Qwen3 1.7B) with QLoRA to summarize clinical notes. For research only: never use it for real patients.
-
-They need PyTorch, and a GPU for real training. See each README.
-
-## Test
+## Data Options
 
 ```bash
-pip install -e "./factlock[test]" && pytest factlock/tests
-cd AmbiGov && pip install -r requirements.txt && python -m pytest tests
-cd ../ClicNotes && pip install -r requirements.txt && python -m pytest tests
+# Open-access (auto-downloads; stops with an error if the download fails)
+python scripts/train.py --use_asclepius
+
+# MIMIC-III (requires PhysioNet credentials)  
+python scripts/train.py --data_path path/to/NOTEEVENTS.csv
+
+# Pipeline testing (two synthetic notes, repeated)
+python scripts/train.py --use_sample_data
 ```
 
-GitHub runs all three on every push.
+## Training
+
+```bash
+python scripts/train.py \
+    --use_asclepius \
+    --epochs 3 \
+    --batch_size 2 \
+    --lora_r 64 \
+    --max_samples 5000
+```
+
+`--config` picks a preset, and any flag you pass overrides it:
+
+| Preset          | Epochs | Max samples | Max sequence length | Gradient accumulation |
+|-----------------|--------|-------------|---------------------|-----------------------|
+| `default`       | 3      | all         | 1024                | 8                     |
+| `debug`         | 1      | 100         | 1024                | 8                     |
+| `full_training` | 5      | all         | 2048                | 16                    |
+
+## Evaluation
+
+```bash
+# Your own CSV with "text" and "summary" columns
+python scripts/evaluate.py --model_path outputs/final_model --test_data path/to/test.csv
+
+# Smoke test only: these are the same notes as the training sample
+python scripts/evaluate.py --model_path outputs/final_model --use_sample_data
+```
+
+## Tests
+
+```bash
+python -m pytest tests
+```
+
+## Project Structure
+
+```
+./
+├── scripts/          # train.py, evaluate.py, demo.py
+├── config/           # TrainingConfig, ModelConfig presets
+├── data/             # Loaders for Asclepius, MIMIC-III
+├── model/            # QLoRA/PEFT model setup
+├── training/         # SFTTrainer wrapper
+├── evaluation/       # ROUGE, METEOR scoring
+├── inference/        # Summarization pipeline
+├── tests/            # Presets, data loading, tiny training run
+├── README.md
+└── requirements.txt
+```
+
+## How the data is prepared
+
+- **Asclepius:** only the `Summarization` task is used, with its written answers as targets. Its licence is CC BY-NC-SA 4.0, so treat any model trained on it as non-commercial.
+- **MIMIC-III:** the hospital course, assessment and discharge diagnosis become the target and are **removed from the note**, so the model cannot just copy them.
+- **Identifiers** such as dates, phone numbers and record numbers are masked in both the note and the summary. This is not certified de-identification.
+- **Splits are by patient**, so nobody is in both training and validation.
+- **Long notes are shortened in the middle** to fit, and the number shortened is logged. Summaries are never cut: if one is too long, the pair is left out.
+- **Output is deterministic.** Sampling and repetition penalties are off, because both can change a number.
+
+## Known limitations
+
+- **Never trained at full size.** Tests run the real pipeline on a tiny random model on a CPU. 4-bit loading and GPU training are untested.
+- **MIMIC-III targets are the author's own sections**, not purpose-written summaries. They may mention things that are not in the rest of the note, which can teach the model to make things up.
+- **ROUGE and METEOR do not measure clinical correctness.** A summary with a tenfold warfarin dose still scored 90.9 on ROUGE-1. There is no medication check yet.
+- **At the default length of 1024 tokens, many notes will be shortened.** Check the count in the log.
+
+## The other project
+
+[FactLocker](../../tree/factlocker), on the `factlocker` branch, finds the catch in leases, contracts and official letters. It has its own README and website.

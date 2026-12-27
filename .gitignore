@@ -17,13 +17,8 @@ results/
 wandb/
 
 # Datasets. MIMIC-III is credentialed and must never be committed.
-/AmbiGov/data/
-/ClicNotes/data/**/*.csv
-/ClicNotes/data/**/*.csv.gz
-
-# Website build output
-/web/dist/
-/web/.cache/
+/data/**/*.csv
+/data/**/*.csv.gz
 
 # Local editor and preview settings
 /.claude/

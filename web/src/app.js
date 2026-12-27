@@ -1,6 +1,7 @@
 import { start, ask, readFile, ACCEPT } from "./engine.js";
 import { $, $$, h, examples, plural, say, paint, point, bring, quoted, copyButton, verdict, reveal } from "./dom.js";
 import { setUpHome } from "./home.js";
+import { setUpFooter } from "./footer.js";
 
 const page = document.body.dataset.page;
 
@@ -185,94 +186,5 @@ function corrections(findings, source, rewrite) {
     f.source && "   Original: " + around(source, f.source), f.rewrite && "   Summary: " + around(rewrite, f.rewrite)].filter(Boolean).join("\n")).join("\n\n") + "\n";
 }
 
-// --- accuracy -------------------------------------------------------------------------------
-
-const ERRORS = {
-  period_changed: "A period changed (30 days to 60 days)", unit_changed: "A unit changed (days to weeks)", date_shifted: "A date moved",
-  amount_times_10: "An amount ten times too big", amount_nudged: "An amount slightly off", percent_changed: "A percentage changed", values_swapped: "Two values swapped",
-  invented_fact: "An invented fee", limit_flipped: "“At least” and “at most” flipped", negation_added: "A “not” added", negation_dropped: "A “not” removed",
-  must_became_may: "“Must” became “may”", exception_dropped: "An exception left out", parties_swapped: "“You” and “we” swapped",
-};
-const CLAUSES = { "Renewal Term": "How the contract is renewed or extended", "Notice Period To Terminate Renewal": "The deadline to stop a renewal", "Termination For Convenience": "Ending it early without a reason", "Cap On Liability": "Limits on what they owe you", "Liquidated Damages": "Penalties and termination fees" };
-const VALUES = ["period_changed", "unit_changed", "date_shifted", "amount_times_10", "amount_nudged", "percent_changed"];
-
-
-async function setUpAccuracy() {
-  const box = $("#scores");
-  try {
-    const { rounds, contracts } = await (await fetch("accuracy.json")).json();
-    const sum = (kinds) => rounds.reduce((t, r) => kinds.reduce((u, k) => ({ caught: u.caught + (r.by_kind[k]?.caught ?? 0), total: u.total + (r.by_kind[k]?.total ?? 0) }), t), { caught: 0, total: 0 });
-    const values = sum(VALUES), nots = sum(["negation_added", "negation_dropped"]), pairs = rounds.reduce((t, r) => t + r.pairs, 0), alarms = rounds.reduce((t, r) => t + r.false_alarms, 0);
-    const bar = (label, { caught, total }) => {
-      const fill = h("span");
-      fill.style.width = (100 * caught) / total + "%";
-      return h("div", {}, h("span", {}, label), h("i", { class: caught / total < 0.95 ? "low" : "", "aria-hidden": "true" }, fill), h("em", {}, `${caught} of ${total}`));
-    };
-    const clauses = Object.entries(contracts.clauses), extra = clauses.reduce((t, [, c]) => [t[0] + c.marked_without_label, t[1] + c.without_label], [0, 0]), all = clauses.reduce((t, [, c]) => ({ caught: t.caught + c.found, total: t.total + c.present }), { caught: 0, total: 0 });
-    box.append(
-      h("h2", {}, "Read a document"),
-      h("p", { class: "lead intro" }, `Lawyers marked the important clauses in ${contracts.contracts} real contracts. FactLocker found ${all.caught} of the ${all.total} we looked for.`),
-      h("div", { class: "bars" }, clauses.map(([name, c]) => bar(CLAUSES[name], { caught: c.found, total: c.present }))),
-      h("ul", { class: "facts" }, [
-        "These are contracts between businesses. Leases, letters and phone plans may do better or worse, and we haven't measured them.",
-        "“Found” means it pointed at the right sentence.",
-        `It also marks too much. Where the lawyers marked no such clause, it still pointed at something ${extra[0]} of ${extra[1]} times. Most of those counts come from the two rows where any deadline counts as a match.`,
-        "We haven't measured how often it misses a deadline or reads a photo wrong.",
-        `The contracts were scored once. ${contracts.left_out_too_long} others were too long for the site.`,
-      ].map((t) => h("li", {}, t))),
-      h("p", { class: "small" }, "The contracts come from CUAD by The Atticus Project, shared under CC BY 4.0."),
-      h("h2", { class: "sub" }, "Check a summary"),
-      h("div", { class: "figures" },
-        h("div", {}, h("b", {}, `${values.caught} of ${values.total}`), h("h3", {}, "changed amounts, dates, periods and percentages caught"), h("p", {}, "You can lean on these checks, but few amounts were tested.")),
-        h("div", {}, h("b", {}, `${nots.caught} of ${nots.total}`), h("h3", {}, "wrong “nots” caught"), h("p", {}, "Always compare “must”, “may” and “not” yourself.")),
-        h("div", {}, h("b", {}, `${alarms} of ${pairs}`), h("h3", {}, "correct summaries wrongly questioned"), h("p", {}, "Sometimes it marks a sentence that is fine."))),
-      h("div", { class: "sub" }, h("h2", {}, "Every kind of mistake we tried"), h("div", { class: "bars" },
-        Object.keys(ERRORS).map((k) => [ERRORS[k], sum([k])]).sort((a, b) => b[1].caught / b[1].total - a[1].caught / a[1].total).map(([label, score]) => bar(label, score)))),
-      h("div", { class: "sub" }, h("h2", {}, "How we tested"), h("ul", { class: "facts" }, [
-        `We used ${pairs} passages of US federal regulations, picked at random. Your documents may be harder or easier.`,
-        "Each passage was scored once, after the rules were fixed. Small repairs were made afterwards, so today's version differs slightly.",
-        "The test summaries were machine-written and nobody independent has checked them yet.",
-        "We haven't measured “Compare versions” yet.",
-      ].map((t) => h("li", {}, t)))));
-    $("#misses").append(h("h2", {}, "Every mistake it missed"), rounds.map((r, i) => h("details", { class: "group" }, h("summary", {}, `Round ${i + 1}: ${r.misses.length} missed`), h("ul", { class: "items" }, r.misses.map((m) =>
-      h("li", { class: "one" }, h("strong", {}, `“${m.before}” became “${m.after}”`), h("span", { class: "quote" }, h("span", { class: "who" }, "Correct summary"), m.rewrite)))))));
-  } catch (error) {
-    console.error(error);
-    box.replaceChildren(h("p", { class: "alert", role: "alert" }, "The results didn't load. Reload the page."));
-  }
-  await setUpGame();
-}
-
-async function setUpGame() {
-  const passages = (await examples()).game, form = $("#game"), result = $("#game-result"), pick = $("#game-pick"), box = $("#game-text");
-  pick.append(...passages.map((p, i) => h("option", { value: String(i) }, p.title)));
-  const now = () => passages[pick.value];
-  const reset = () => { $("#game-source").textContent = now().source; box.value = now().rewrite; result.replaceChildren(); };
-  let planted = null;
-  const judge = async () => {
-    const text = box.value;
-    if (text.trim() === now().rewrite.trim()) { result.replaceChildren(h("div", { class: "verdict", role: "alert" }, h("p", {}, "This summary is still correct. Change an amount, a date or a rule first."))); return; }
-    const { findings } = await ask("check", { source: now().source, rewrite: text });
-    const caught = findings.filter((f) => f.alarm && !f.experimental), doubts = findings.filter((f) => !caught.includes(f) && f.status !== "kept"), ours = planted?.text === text;
-    const what = ours && h("p", {}, planted.before ? `We changed “${planted.before}” to “${planted.after}”.` : `We added “${planted.after}”`);
-    const seen = (list) => h("ul", {}, list.slice(0, 4).map((f) => h("li", {}, plain(f.message))));
-    result.replaceChildren(caught.length ? verdict("ok", "Yes, it noticed", what, seen(caught))
-      : doubts.length ? verdict("warn", "It wasn't sure", what, "It would ask you to compare this part yourself.", seen(doubts))
-        : verdict("bad", "No, it noticed nothing", what, ours ? "This one got past it." : "If your change makes the summary wrong, you fooled it. If the meaning is the same, it was right."));
-    reveal(result);
-    bring($(".verdict", result));
-  };
-  form.addEventListener("submit", (e) => { e.preventDefault(); working($(".primary", form), result, judge); });
-  box.addEventListener("input", () => result.replaceChildren());
-  pick.addEventListener("change", reset);
-  $("#game-reset").addEventListener("click", reset);
-  $("#game-plant").addEventListener("click", (e) => working(e.currentTarget, result, async () => {
-    const options = await ask("plant", now());
-    planted = options[Math.floor(Math.random() * options.length)];
-    box.value = planted.text;
-    await judge();
-  }));
-  reset();
-}
-
-({ index: setUpHome, compare: () => setUpTool(renderVersions), check: () => setUpTool(renderCheck), accuracy: setUpAccuracy })[page]?.();
+({ index: setUpHome, compare: () => setUpTool(renderVersions), check: () => setUpTool(renderCheck) })[page]?.();
+setUpFooter();

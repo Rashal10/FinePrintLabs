@@ -23,12 +23,9 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 CACHE, DIST = WEB / ".cache", WEB / "dist"
-REPO = "Rashal10/FinePrintLabs"
 SITE = "https://{}/".format(os.environ["VERCEL_PROJECT_PRODUCTION_URL"]) if os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") else "http://localhost:8000/"  # Vercel fills in the public address
 
 VENDOR = json.loads((WEB / "vendor.json").read_text(encoding="utf-8"))  # file name -> [address, sha256]
-
-EXPERIMENTAL = {"obligation", "party", "condition"}
 
 
 def fetch(name: str, url: str, sha256: str) -> Path:
@@ -53,27 +50,6 @@ def engine_zip() -> bytes:
     return buffer.getvalue()
 
 
-def accuracy() -> dict:
-    """The first score on each held-out set, exactly as saved, with every miss and false alarm."""
-    rounds = []
-    for n in (1, 2):
-        report = json.loads((ROOT / f"bench/reports/test-round{n}.json").read_text(encoding="utf-8"))
-        with open(ROOT / f"bench/data/test-round{n}.jsonl", encoding="utf-8") as f:
-            texts = {row["id"]: row for row in map(json.loads, f)}
-        value_alarms = sum(any(a["kind"] not in EXPERIMENTAL for a in item["alarms"]) for item in report["false_alarms"])
-        rounds.append({
-            "pairs": report["pairs"],
-            "planted": report["planted_errors"],
-            "by_kind": report["by_kind"],
-            "false_alarms": len(report["false_alarms"]),
-            "false_alarms_values": value_alarms,
-            "misses": [{"kind": m["kind"], "before": m["before"], "after": m["after"], "rewrite": texts[m["id"]]["rewrite"]}
-                       for m in report["misses"]],
-        })
-    contracts = json.loads((ROOT / "bench/reports/contracts.json").read_text(encoding="utf-8"))
-    return {"rounds": rounds, "contracts": contracts}
-
-
 def pages() -> None:
     """Put every page into the shared layout. The first line of a page is a JSON comment with its title and description."""
     layout = (WEB / "layout.html").read_text(encoding="utf-8")
@@ -84,7 +60,7 @@ def pages() -> None:
         info = json.loads(first.removeprefix("<!--").removesuffix("-->"))
         address = SITE + ("" if path.name == "index.html" else path.name)
         html = layout.replace("{{main}}", body.strip())
-        values = {"title": info["title"], "description": info["description"], "page": path.stem, "address": address, "site": SITE, "repo": REPO,
+        values = {"title": info["title"], "description": info["description"], "page": path.stem, "address": address, "site": SITE,
                   "style_version": version("style.css"), "app_version": version("app.js")}
         for key, value in values.items():
             html = html.replace("{{%s}}" % key, value)
@@ -104,7 +80,7 @@ def pages() -> None:
 def stamp_scripts() -> None:
     """Give our scripts and data one shared version in every address, so a page never mixes old and new files."""
     names = [p.name for p in sorted(DIST.glob("*.js")) if p.name != "sw.js"]
-    data = ["factlocker.zip", "examples.json", "accuracy.json"]
+    data = ["factlocker.zip", "examples.json"]
     stamp = hashlib.sha256(b"".join((DIST / n).read_bytes() for n in names + data)).hexdigest()[:10]
     for name in names:
         script = (DIST / name).read_text(encoding="utf-8")
@@ -116,7 +92,7 @@ def stamp_scripts() -> None:
 def service_worker() -> None:
     """List what must be saved on the device for the site to open without internet."""
     stamp = re.search(r"\?v=(\w+)", (DIST / "app.js").read_text(encoding="utf-8"))[1]
-    versioned = {"factlocker.zip", "examples.json", "accuracy.json"} | {p.name for p in DIST.glob("*.js")} - {"app.js"}
+    versioned = {"factlocker.zip", "examples.json"} | {p.name for p in DIST.glob("*.js")} - {"app.js"}
     shell = ["./"]
     for path in sorted(DIST.iterdir()):
         if path.is_dir() or path.name in ("sw.js", "404.html", "index.html", "sitemap.xml", "share.png", "sample-photo.jpg", ".nojekyll"):
@@ -147,7 +123,6 @@ def main():
     for name, path in vendor.items():
         shutil.copyfile(path, DIST / "vendor" / name)
     (DIST / "factlocker.zip").write_bytes(engine_zip())
-    (DIST / "accuracy.json").write_text(json.dumps(accuracy(), ensure_ascii=False), encoding="utf-8")
     pages()
     service_worker()
     (DIST / ".nojekyll").touch()

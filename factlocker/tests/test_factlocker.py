@@ -2,7 +2,6 @@ import pytest
 
 from factlocker import check, extract
 from factlocker.facts import mismatched_numbers, sentences
-from factlocker.mutate import mutate
 
 
 def values(text, kind):
@@ -128,9 +127,3 @@ def test_findings_quote_the_exact_source():
 @pytest.mark.parametrize("source, rewrite", [("", ""), ("", "Pay $5."), ("Pay $5.", ""), ("...", "\n\n")])
 def test_empty_input(source, rewrite):
     check(source, rewrite).to_dict()
-
-
-def test_each_mutation_plants_one_edit():
-    source = "The tenant must pay the landlord $900 within 5 days, unless exempt."
-    kinds = {m.kind for m in mutate(source, source)}
-    assert {"amount_times_10", "period_changed", "must_became_may", "parties_swapped", "exception_dropped"} <= kinds

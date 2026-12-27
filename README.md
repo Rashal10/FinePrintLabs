@@ -11,7 +11,6 @@ AI can rewrite a letter in plain words. Almost nothing tells you **whether it qu
 | [`factlocker/`](factlocker/) | The checker: plain Python, no AI model |
 | [`web/`](web/) | The website, which runs the checker in your browser |
 | [`rewriter/`](rewriter/) | A model that rewrites legal text in plain words (not trained yet) |
-| [`bench/`](bench/) | Accuracy tests, their data and results |
 
 ## The checker: did the rewrite change the facts?
 
@@ -23,34 +22,12 @@ Give it an original and a rewrite from any AI or person. It lists which amounts,
 - **Write back:** ready letters to cancel, ask for more time to pay, disagree, or ask questions before signing. They are fixed templates filled from the document; you check and send them
 - **Compare versions:** every changed amount, date and rule between two versions
 - **Check a summary:** mistakes marked in both texts
-- **Accuracy:** all test results, including every miss, and a game where you try to fool it
 
 ![FactLocker home page](web/src/share.png)
 
 After the first visit it also works offline and can be installed like an app. Photos are read on the device too.
 
-**How well it finds clauses.** Lawyers marked the important clauses in the [CUAD](https://www.atticusprojectai.org/cuad) contracts (CC BY 4.0). On 98 it had not been tuned on, it found 91 of the 119 we looked for:
-
-| Clause | Found |
-|---|---|
-| How the contract is renewed or extended | 16 of 25 |
-| The deadline to stop a renewal | 13 of 15 |
-| Ending it early without a reason | 24 of 28 |
-| Limits on what they owe you | 31 of 40 |
-| Penalties and termination fees | 7 of 11 |
-
-It also marks too much: where the lawyers marked no such clause, it still pointed at something 152 of 371 times. Most of those counts come from the two rows where any deadline counts as a match. These are business contracts. Leases, letters, costs and photo reading have not been measured on real documents.
-
-**How well it checks a summary.** We planted errors in good rewrites of US federal regulations it had not seen:
-
-| | Test 1 | Test 2 | Our bar | |
-|---|---|---|---|---|
-| Changed amounts, dates, periods and percentages caught | 52 of 52 | 63 of 63 | 95% | Passed |
-| Good rewrites with a false alarm on a value | 9.7% | 7.1% | 10% | Passed |
-| A wrong "not" caught | 65% | 59% | 95% | **Failed** |
-| "At least" / "at most" flips caught | 8 of 18 | 10 of 17 | 95% | **Failed** |
-
-Checks on "must", "may" and "not" are therefore labelled experimental in the tool. An AI wrote both the rules and the test rewrites, and no person has checked the pairs yet. [Full results and limits](factlocker/README.md).
+It can miss clauses and it sometimes marks harmless ones. Checks on "must", "may" and "not" are often wrong, so the tool labels them experimental. An AI wrote the rules, and they have not been tried on many real leases or letters.
 
 This is a beta. It is information, not legal advice.
 

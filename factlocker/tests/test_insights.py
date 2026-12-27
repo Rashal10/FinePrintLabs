@@ -112,12 +112,6 @@ def test_version_details_talk_about_versions():
     assert "old version" in changes[0]["details"][0] and "rewrite" not in changes[0]["details"][0]
 
 
-def test_plant_reports_what_was_changed():
-    text = "Pay the $250 fee within 30 days."
-    planted = json.loads(api.run("plant", json.dumps({"source": text, "rewrite": text})))
-    assert planted and all(p["text"] != text for p in planted)
-
-
 # --- costs, next steps, sender, Word files ---------------------------------------------------
 
 def _read(text):

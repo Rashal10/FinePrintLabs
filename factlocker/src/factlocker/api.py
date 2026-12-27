@@ -6,7 +6,6 @@ from datetime import date
 from . import advice, insights
 from .compare import check
 from .facts import extract
-from .mutate import mutate
 from .word import docx_from_base64
 
 MAX_CHARS = 60_000  # about 20 pages; comparing takes longer the more facts there are
@@ -29,8 +28,6 @@ def _read(data):
 _ACTIONS = {
     "check": lambda d: check(d["source"], d["rewrite"]).to_dict(),
     "facts": lambda d: [{"kind": f.kind, "text": f.text, "start": f.start, "end": f.end} for f in extract(d["text"])],
-    "plant": lambda d: [{"kind": m.kind, "text": m.text, "before": m.before, "after": m.after, "start": m.start}
-                        for m in mutate(d["source"], d["rewrite"])],
     "actions": lambda d: insights.action_card(d["text"]),
     "traps": lambda d: insights.traps(d["text"]),
     "read": _read,

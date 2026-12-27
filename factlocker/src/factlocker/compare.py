@@ -15,7 +15,7 @@ MATCH = 0.5    # enough shared words to call two clauses the same statement
 STRONG = 0.62  # enough to accuse the rewrite of changing it
 
 
-# These checks failed our own accuracy bar on unseen text, so they are shown as "check this", not as errors.
+# These checks are often wrong, so they are shown as "check this", not as errors.
 EXPERIMENTAL = ("obligation", "party", "condition")
 
 

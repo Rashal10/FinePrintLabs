@@ -7,23 +7,6 @@
     "old": "EXAMPLE LEASE\n\nThe rent is $1,200 per month. Rent is due on the first day of each month.\n\nThe tenant must give at least 30 days' notice before moving out.\n\nThe landlord will return the deposit within 14 days after the tenant moves out.\n\nThe tenant may keep one cat or one dog.\n\nThe landlord must give 24 hours' notice before entering the apartment.\n\nThe landlord pays for water and heating.",
     "new": "EXAMPLE LEASE\n\nThe rent is $1,320 per month. Rent is due on the first day of each month.\n\nThe tenant must give at least 60 days' notice before moving out.\n\nThe landlord will return the deposit within 45 days after the tenant moves out.\n\nThe tenant may not keep one cat or one dog.\n\nThe landlord must give 24 hours' notice before entering the apartment.\n\nThe tenant must pay a cleaning fee of $180 when moving out."
   },
-  "game": [
-    {
-      "title": "Unpaid rent",
-      "source": "You must pay the full amount of $1,450.00 within 14 days of receiving this notice. If you do not pay by then, we will add a late fee of $75.00. You must not withhold rent because of repairs unless a court has approved it.",
-      "rewrite": "You must pay the full $1,450.00 within 14 days of getting this notice. If you do not pay by then, we will add a late fee of $75.00. You must not withhold rent because of repairs unless a court has approved it."
-    },
-    {
-      "title": "Water shut-off",
-      "source": "Your water service will be disconnected on May 12, 2027 unless we receive a payment of at least $210.50. You may request a payment plan by calling 555-010-0177 before 5:00 p.m. on May 10, 2027. We will not disconnect service if a doctor certifies that someone in your home is seriously ill.",
-      "rewrite": "Your water service will be disconnected on May 12, 2027 unless we receive a payment of at least $210.50. You may ask for a payment plan by calling 555-010-0177 before 5:00 p.m. on May 10, 2027. We will not disconnect service if a doctor certifies that someone in your home is seriously ill."
-    },
-    {
-      "title": "Benefits appeal",
-      "source": "You may appeal this decision within 60 days after the date of this letter. You must send the appeal in writing. If you appeal within 10 days, your benefits will continue at 100% until a decision is made. You may not have to repay more than $500.",
-      "rewrite": "You may appeal this decision within 60 days after the date of this letter. You must send your appeal in writing. If you appeal within 10 days, your benefits will continue at 100% until we decide. You may not have to repay more than $500."
-    }
-  ],
   "documents": [
     {
       "name": "Gym contract",

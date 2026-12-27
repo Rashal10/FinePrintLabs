@@ -2,9 +2,9 @@
 
 **TL;DR for clinical notes.** Part of [FinePrintLabs](#the-other-project). It was called ClicNotes before.
 
-**[Try the website](https://rashal10.github.io/FinePrintLabs/tldrx/)**: hold an X-ray over a summary and see what the doctor's note really says.
+**The website:** hold an X-ray over a summary and see what the doctor's note really says.
 
-[![TLDRx home page](web/share.png)](https://rashal10.github.io/FinePrintLabs/tldrx/)
+![TLDRx home page](web/share.png)
 
 This branch has two parts:
 
@@ -38,7 +38,7 @@ npm test                 # the checker's tests, needs Node 22 or newer
 node checks/score.js     # the score above
 ```
 
-The site is published by the workflow on the `main` branch. Its fonts are Atkinson Hyperlegible Next and Mono, made so similar letters and digits are hard to confuse ([licence](web/fonts/)).
+Its fonts are Atkinson Hyperlegible Next and Mono, made so similar letters and digits are hard to confuse ([licence](web/fonts/)).
 
 ## The summary writer
 

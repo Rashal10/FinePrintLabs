@@ -2,9 +2,9 @@
 
 **TL;DR for clinical notes.** Part of [FinePrintLabs](#the-other-project). It was called ClicNotes before.
 
-**[Try the website](https://rashal10.github.io/FinePrintLabs/tldrx/)**: hold an X-ray over a summary and see what the doctor's note really says.
+**[Try the website](https://fineprintlabs.github.io/tldrx/)**: hold an X-ray over a summary and see what the doctor's note really says.
 
-[![TLDRx home page](web/share.png)](https://rashal10.github.io/FinePrintLabs/tldrx/)
+[![TLDRx home page](web/share.png)](https://fineprintlabs.github.io/tldrx/)
 
 This branch has two parts:
 

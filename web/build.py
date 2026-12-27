@@ -23,10 +23,8 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 CACHE, DIST = WEB / ".cache", WEB / "dist"
-REPO = os.environ.get("GITHUB_REPOSITORY", "Rashal10/FinePrintLabs")  # GitHub fills this in when publishing, so renaming the repo is safe
-OWNER, NAME = REPO.split("/")
-HOST = f"{OWNER.lower()}.github.io"
-SITE = f"https://{HOST}/" + ("" if NAME.lower() == HOST else f"{NAME}/")  # the public address, for links in search results and shares
+REPO = "Rashal10/FinePrintLabs"
+SITE = "https://{}/".format(os.environ["VERCEL_PROJECT_PRODUCTION_URL"]) if os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") else "http://localhost:8000/"  # Vercel fills in the public address
 
 VENDOR = json.loads((WEB / "vendor.json").read_text(encoding="utf-8"))  # file name -> [address, sha256]
 
@@ -92,8 +90,8 @@ def pages() -> None:
             html = html.replace("{{%s}}" % key, value)
         html = html.replace(f'data-nav="{path.name}"', 'aria-current="page"')
         html = re.sub(r' data-nav="[^"]*"', "", html)
-        if path.name == "404.html":  # shown at any address, so its links must be complete
-            html = re.sub(r'(href|src)="(?!https?:|#)([^"]*)"', rf'\1="{SITE}\2"', html)
+        if path.name == "404.html":  # shown at any address, so its links start at the top of the site
+            html = re.sub(r'(href|src)="(?!https?:|#)(?:\./)?([^"]*)"', r'\1="/\2"', html)
         else:
             urls.append(address)
         if "{{" in html:

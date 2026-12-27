@@ -63,14 +63,9 @@ python -m http.server 8000 --directory web/dist
 
 Then open http://localhost:8000. The first build downloads about 21 MB. No GPU or server is needed, also after publishing. The site uses Pyodide, PDF.js, Tesseract, Schibsted Grotesk and Source Serif 4; their licences are published with it in `vendor/`.
 
-### Publish it
+### Put it online
 
-It is hosted free on GitHub Pages and only changes when you start the publish step by hand. That step is kept on the `main` branch and always builds the website from this one.
-
-1. **Settings > Pages > Source:** choose **GitHub Actions** (once).
-2. **Actions > Publish website > Run workflow**, on the `main` branch.
-
-The site's address follows the repository's name.
+The site is hosted on [Vercel](https://vercel.com). [`vercel.json`](vercel.json) tells it how to build, so there is nothing to fill in. In the Vercel project, set **Settings > Environments > Production > Branch Tracking** to `factlocker`. After that, every push to this branch updates the live site.
 
 ## The rewriter
 

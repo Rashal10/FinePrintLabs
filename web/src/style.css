@@ -320,7 +320,7 @@ dialog form { display: grid; gap: .85rem; } dialog label { font-weight: 650; } d
 
 @media (min-width: 62.01rem) and (max-width: 74rem) { .scene { min-height: 38rem; } }
 @media (max-width: 62rem) {
-  .n2 { left: -.6rem; } .n1 { right: -1.2rem; }
+  .n2 { left: -.6rem; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 5rem; }
   .scene { max-width: 38rem; }
   .desk { grid-template-columns: minmax(0, 1fr); }
@@ -342,6 +342,7 @@ dialog form { display: grid; gap: .85rem; } dialog label { font-weight: 650; } d
 @media (min-width: 32.01rem) and (max-width: 74rem) {
   .signature { display: none; } .page.front { padding-right: 3.6rem; }
 }
+@media (max-width: 44rem) { .n1 { right: -1.2rem; } }
 @media (max-width: 32rem) {
   .start .big, .tool .row .big { flex: 1 1 100%; }
   .scene { min-height: 35.5rem; }

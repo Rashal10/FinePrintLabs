@@ -11,7 +11,7 @@ Two projects about the same problem: long documents hide the things that matter.
 
 Open a contract, a letter or a photo of one. It shows the deadlines, the costs and the clauses to watch out for. It runs in your browser, so your document never leaves your device.
 
-[Code, website and accuracy results](../../tree/factlocker)
+[Code and website](../../tree/factlocker)
 
 [![FactLocker home page](https://raw.githubusercontent.com/Rashal10/FinePrintLabs/factlocker/web/src/share.png)](../../tree/factlocker)
 

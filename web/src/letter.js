@@ -1,5 +1,5 @@
 // The letter on the home page: clauses explain themselves, notes can be moved, and the pen can be picked up.
-import { $, $$, calm, later } from "./dom.js";
+import { $, $$, calm, later, retitle } from "./dom.js";
 
 const NEEDED = 0.42; // how much of a clause must be marked before it counts
 
@@ -140,7 +140,7 @@ export function setUpLetter(scene) {
       c2d.stroke();
     }
   };
-  const count = () => { tally.textContent = found.size ? `${found.size} of ${clauses.length} found. Keep going.` : `Mark the ${clauses.length} parts that could cost you money.`; };
+  const count = () => { retitle(tally, found.size ? `${found.size} of ${clauses.length} found. Keep going.` : `Mark the ${clauses.length} parts that could cost you money.`); };
 
   function begin() {
     if (scene.classList.contains("playing")) settle();
@@ -161,7 +161,7 @@ export function setUpLetter(scene) {
     ink.height = letter.clientHeight * scale;
     c2d.scale(scale, scale);
     Object.assign(c2d, { lineWidth: 24, lineCap: "butt", lineJoin: "round", strokeStyle: "#ffe45c" });
-    play.textContent = "Put the pen down";
+    retitle(play, "Put the pen down");
     reveal.hidden = false;
     count();
   }
@@ -174,8 +174,8 @@ export function setUpLetter(scene) {
     scene.classList.remove("hunting");
     clauses.forEach((c) => { c.classList.remove("caught"); c.tabIndex = 0; });
     notes.forEach((n) => n.classList.remove("up"));
-    tally.textContent = message;
-    play.textContent = scene.classList.contains("won") ? "Play again" : "Find them yourself";
+    retitle(tally, message);
+    retitle(play, scene.classList.contains("won") ? "Play again" : "Find them yourself");
     reveal.hidden = true;
   }
   function win(all) {
@@ -252,12 +252,12 @@ export function setUpLetter(scene) {
     sign.classList.add("signing");
     await later(calm.matches ? 0 : 1050);
     sign.classList.add("struck");
-    label.textContent = "Not yet! Read the pink parts first.";
+    retitle(label, "Not yet! Read the pink parts first.");
     light(clauses[1]);
     await later(4200);
     light(null);
     sign.classList.remove("signing", "struck");
-    label.textContent = "Member signature";
+    retitle(label, "Member signature");
     signing = false;
   });
 }

@@ -1,5 +1,5 @@
 // The footer: a page of fine print. A highlighter runs over it, and the marked words fly together into our name.
-// Pointing at the GitHub or the up button turns the same words into the GitHub logo or an arrow.
+// Pointing at GitHub, Privacy or the up button turns the same words into the GitHub logo, a padlock or an arrow.
 // Moving over the letters pushes them aside. Holding pulls every word in, letting go blows them apart, and the dial locks them again.
 import { $, h, calm, glide } from "./dom.js";
 
@@ -10,7 +10,7 @@ const { PI, abs, cos, exp, floor, hypot, max, min, random, sin } = Math;
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
 export async function setUpFooter() {
-  const box = $("#swarm"), up = $("#up"), github = $("#github");
+  const box = $("#swarm"), up = $("#up"), github = $("#github"), lock = $(".foot .lock");
   let launch = () => {};
   up.addEventListener("click", (e) => {
     e.preventDefault();
@@ -92,7 +92,7 @@ export async function setUpFooter() {
       probe.setTransform(1, 0, 0, 1, 0, 0);
       return bars.sort(() => random() - 0.5);
     };
-    spots = { github: picture(new Path2D($("path", github).getAttribute("d")), 16, 0.92), up: picture(new Path2D("M12 1L22 11.500H16.200V23H7.800V11.500H2Z"), 24, 0.96) };
+    spots = { github: picture(new Path2D($("path", github).getAttribute("d")), 16, 0.92), lock: picture(new Path2D("M4 10.500H20V22.500H4ZM12 13.400a2.100 2.100 0 0 0-1 3.950V20h2v-2.650a2.100 2.100 0 0 0-1-3.950ZM6.200 10.500V7.300a5.800 5.800 0 0 1 11.600 0V10.500H15V7.300a3 3 0 0 0-6 0V10.500Z"), 24, 0.98), up: picture(new Path2D("M12 1L22 11.500H16.200V23H7.800V11.500H2Z"), 24, 0.96) };
 
     // Spread the same bars out as a page of fine print.
     for (let i = homes.length - 1; i > 0; i--) { const j = floor(random() * (i + 1)); [homes[i], homes[j]] = [homes[j], homes[i]]; }
@@ -311,7 +311,7 @@ export async function setUpFooter() {
     if (e.pointerType === "touch") Object.assign(mouse, { x: -999, y: -999 });
     wake();
   });
-  for (const [link, name] of [[github, "github"], [up, "up"]]) {
+  for (const [link, name] of [[github, "github"], [lock, "lock"], [up, "up"]]) {
     const turn = (to) => { wanted = to; wake(); };
     link.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") turn(name); });
     link.addEventListener("pointerleave", () => { if (document.activeElement !== link || !link.matches(":focus-visible")) turn("name"); });

@@ -8,6 +8,7 @@ Third-party files are pinned to a version and checked against a hash, then serve
 so the page never has to contact anyone else.
 """
 
+import base64
 import hashlib
 import io
 import json
@@ -26,6 +27,11 @@ CACHE, DIST = WEB / ".cache", WEB / "dist"
 SITE = "https://{}/".format(os.environ["VERCEL_PROJECT_PRODUCTION_URL"]) if os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") else "http://localhost:8000/"  # Vercel fills in the public address
 
 VENDOR = json.loads((WEB / "vendor.json").read_text(encoding="utf-8"))  # file name -> [address, sha256]
+
+
+# This rule sits in the page itself: read from style.css it sometimes comes too late, and the page change isn't animated.
+EARLY_STYLE = "@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }"
+EARLY_HASH = "sha256-" + base64.b64encode(hashlib.sha256(EARLY_STYLE.encode()).digest()).decode()
 
 
 def fetch(name: str, url: str, sha256: str) -> Path:
@@ -60,7 +66,7 @@ def pages() -> None:
         info = json.loads(first.removeprefix("<!--").removesuffix("-->"))
         address = SITE + ("" if path.name == "index.html" else path.name)
         html = layout.replace("{{main}}", body.strip())
-        values = {"title": info["title"], "description": info["description"], "page": path.stem, "address": address, "site": SITE,
+        values = {"title": info["title"], "description": info["description"], "page": path.stem, "address": address, "site": SITE, "early_style": EARLY_STYLE, "early_hash": EARLY_HASH,
                   "style_version": version("style.css"), "app_version": version("app.js")}
         for key, value in values.items():
             html = html.replace("{{%s}}" % key, value)

@@ -1,7 +1,8 @@
 import { start, ask, readFile, ACCEPT } from "./engine.js";
-import { $, $$, h, examples, plural, say, paint, point, bring, quoted, copyButton, verdict, reveal, calm, later, glide, smoothly, fold } from "./dom.js";
+import { $, $$, h, examples, plural, say, paint, point, bring, quoted, copyButton, verdict, reveal, calm, later, glide, smoothly, fold, retitle } from "./dom.js";
 import { setUpHome } from "./home.js";
 import { setUpFooter } from "./footer.js";
+import { setUpHeader } from "./header.js";
 
 const page = document.body.dataset.page;
 
@@ -19,7 +20,6 @@ if ("serviceWorker" in navigator) {
     button.onclick = () => { button.hidden = true; e.prompt(); };
   });
 }
-$("#menu").addEventListener("click", (e) => e.currentTarget.setAttribute("aria-expanded", String(e.currentTarget.getAttribute("aria-expanded") !== "true")));
 
 // --- compare and check: two documents -------------------------------------------------------
 
@@ -61,7 +61,7 @@ function setUpTool(render) {
   const busy = (on) => {
     if (on) button.style.minWidth = button.offsetWidth + "px"; // the row must not shift when the label changes
     button.disabled = sample.disabled = on;
-    button.textContent = on ? "Working…" : label;
+    retitle(button, on ? "Working…" : label);
     form.setAttribute("aria-busy", String(on)); // the highlighter runs over both documents
   };
   // The answer opens below the documents while the page glides down to it, then its parts come in one after another.
@@ -73,7 +73,7 @@ function setUpTool(render) {
     smoothly(result, () => result.replaceChildren(view), 620);
     reveal(result);
     const page = document.scrollingElement;
-    glide(page, () => page.scrollTop + result.getBoundingClientRect().top + 24);
+    glide(page, () => page.scrollTop + result.getBoundingClientRect().top + 24 - (innerWidth > 768 ? 72 : 0));
   };
   for (const interest of ["focusin", "pointerover"]) form.addEventListener(interest, () => start().catch(() => {}), { once: true }); // so it is ready before the first click
   form.addEventListener("input", reset); // an old answer must not sit next to new text
@@ -198,4 +198,5 @@ function corrections(findings, source, rewrite) {
 }
 
 ({ index: setUpHome, compare: () => setUpTool(renderVersions), check: () => setUpTool(renderCheck) })[page]?.();
+setUpHeader();
 setUpFooter();

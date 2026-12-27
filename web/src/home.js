@@ -180,8 +180,8 @@ export function setUpHome() {
   mean.addEventListener("click", () => {
     const on = mean.getAttribute("aria-pressed") !== "true";
     mean.setAttribute("aria-pressed", String(on));
-    mean.textContent = on ? "Show the clause" : "What does this mean?";
-    clause.replaceChildren(...(on ? ["They can raise the price or cut the hours whenever they like, and they don't have to tell you first."] : original));
+    retitle(mean, on ? "Show the clause" : "What does this mean?");
+    smoothly(clause, () => clause.replaceChildren(...(on ? ["They can raise the price or cut the hours whenever they like, and they don't have to tell you first."] : original)));
     if (!calm.matches) clause.animate([{ opacity: 0, translate: "0 .5rem" }, { opacity: 1, translate: "0" }], { duration: 260, easing: "ease-out" });
   });
   const slide = $("#swap-at"), set = () => $("#swap").style.setProperty("--at", slide.value + "%");

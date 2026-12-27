@@ -117,7 +117,7 @@ export function bring(node) {
   const paper = node.closest(".paper"), moving = paper && paper !== node && gliding.get(paper), shift = moving ? paper.scrollTop - moving.goal() : 0; // the paper itself may still be scrolling
   const page = document.scrollingElement, box = node.getBoundingClientRect(), top = box.top + shift;
   if (top >= 0 && top + box.height <= innerHeight) return;
-  const goal = page.scrollTop + top - Math.max(24, (innerHeight - box.height) / 2);
+  const goal = page.scrollTop + top - Math.max(96, (innerHeight - box.height) / 2);
   glide(page, () => goal);
 }
 
@@ -138,11 +138,11 @@ export function copyButton(label, text) {
     button.style.minWidth = button.offsetWidth + "px"; // the row must not shift when the label changes
     try {
       await navigator.clipboard.writeText(text());
-      button.textContent = "Copied";
+      retitle(button, "Copied");
     } catch {
-      button.textContent = "Your browser blocked copying";
+      retitle(button, "Your browser blocked copying");
     }
-    setTimeout(() => { button.textContent = label; }, 2500);
+    setTimeout(() => retitle(button, label), 2500);
   } }, label);
   return button;
 }

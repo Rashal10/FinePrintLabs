@@ -1,0 +1,15 @@
+{
+  "name": "FactLock",
+  "short_name": "FactLock",
+  "description": "See the deadlines, costs and risky clauses in a lease, contract or letter. Your document stays on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd92e",
+  "theme_color": "#ffd92e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

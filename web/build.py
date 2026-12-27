@@ -68,14 +68,14 @@ def accuracy() -> dict:
             "misses": [{"kind": m["kind"], "before": m["before"], "after": m["after"], "rewrite": texts[m["id"]]["rewrite"]}
                        for m in report["misses"]],
         })
-    return {"rounds": rounds}
+    contracts = json.loads((ROOT / "bench/reports/contracts.json").read_text(encoding="utf-8"))
+    return {"rounds": rounds, "contracts": contracts}
 
 
 def pages() -> None:
     """Put every page into the shared layout. The first line of a page is a JSON comment with its title and description."""
     layout = (WEB / "layout.html").read_text(encoding="utf-8")
-    script = (DIST / "app.js").read_text(encoding="utf-8").replace("./engine.js", "./engine.js?v=" + version("engine.js"))
-    (DIST / "app.js").write_text(script, encoding="utf-8")
+    stamp_scripts()
     urls = []
     for path in sorted((WEB / "pages").glob("*.html")):
         first, body = path.read_text(encoding="utf-8").split("\n", 1)
@@ -99,6 +99,37 @@ def pages() -> None:
                                       + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n", encoding="utf-8")
 
 
+def stamp_scripts() -> None:
+    """Give our scripts and data one shared version in every address, so a page never mixes old and new files."""
+    names = [p.name for p in sorted(DIST.glob("*.js")) if p.name != "sw.js"]
+    data = ["factlock.zip", "examples.json", "accuracy.json"]
+    stamp = hashlib.sha256(b"".join((DIST / n).read_bytes() for n in names + data)).hexdigest()[:10]
+    for name in names:
+        script = (DIST / name).read_text(encoding="utf-8")
+        script = re.sub(r'"\./(\w+\.js)"', rf'"./\1?v={stamp}"', script)
+        script = re.sub(r'"(%s)"' % "|".join(map(re.escape, data)), rf'"\1?v={stamp}"', script)
+        (DIST / name).write_text(script, encoding="utf-8")
+
+
+def service_worker() -> None:
+    """List what must be saved on the device for the site to open without internet."""
+    stamp = re.search(r"\?v=(\w+)", (DIST / "app.js").read_text(encoding="utf-8"))[1]
+    versioned = {"factlock.zip", "examples.json", "accuracy.json"} | {p.name for p in DIST.glob("*.js")} - {"app.js"}
+    shell = ["./"]
+    for path in sorted(DIST.iterdir()):
+        if path.is_dir() or path.name in ("sw.js", "404.html", "index.html", "sitemap.xml", "share.png", "sample-photo.jpg", ".nojekyll"):
+            continue
+        shell.append(path.name + (f"?v={stamp}" if path.name in versioned else f"?v={version(path.name)}" if path.name in ("app.js", "style.css") else ""))
+    shell += ["vendor/sans.woff2", "vendor/serif.woff2"]
+    reader = sorted("vendor/" + name for name in VENDOR if not name.endswith((".woff2", ".txt")))
+    whole = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(DIST.glob("*")) if p.is_file() and p.name != "sw.js")).hexdigest()[:10]
+    script = (DIST / "sw.js").read_text(encoding="utf-8")
+    for key, value in {"version": whole, "reader_version": hashlib.sha256(json.dumps(VENDOR, sort_keys=True).encode()).hexdigest()[:10],
+                       "shell": json.dumps(shell), "reader": json.dumps(reader)}.items():
+        script = script.replace("{{%s}}" % key, value)
+    (DIST / "sw.js").write_text(script, encoding="utf-8")
+
+
 def version(name: str) -> str:
     """Changes when the file does, so returning visitors never mix old and new files."""
     return hashlib.sha256((DIST / name).read_bytes()).hexdigest()[:10]
@@ -116,6 +147,7 @@ def main():
     (DIST / "factlock.zip").write_bytes(engine_zip())
     (DIST / "accuracy.json").write_text(json.dumps(accuracy(), ensure_ascii=False), encoding="utf-8")
     pages()
+    service_worker()
     (DIST / ".nojekyll").touch()
     size = sum(p.stat().st_size for p in DIST.rglob("*") if p.is_file())
     print(f"Built {DIST} ({size / 1e6:.1f} MB)")

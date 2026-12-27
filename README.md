@@ -8,14 +8,29 @@ Give it an original and a rewrite from any AI or person. It lists which amounts,
 
 **The website** ([`web/`](web/)) is for anyone with a lease, contract or official letter:
 
-- **Read a document:** deadlines as calendar dates, clauses to watch out for, and a checklist of duties
+- **Read a document:** open a PDF, Word file, photo or scan. The most urgent deadline comes first, then clauses to watch out for, a receipt of what it costs, and a checklist of duties
+- **Write back:** ready letters to cancel, ask for more time to pay, disagree, or ask questions before signing. They are fixed templates filled from the document; you check and send them
 - **Compare versions:** every changed amount, date and rule between two versions
 - **Check a summary:** mistakes marked in both texts
 - **Accuracy:** all test results, including every miss, and a game where you try to fool it
 
 ![FactLock home page](web/src/share.png)
 
-**How well it works.** We planted errors in good rewrites of US federal regulations it had not seen:
+After the first visit it also works offline and can be installed like an app. Photos are read on the device too.
+
+**How well it finds clauses.** Lawyers marked the important clauses in the [CUAD](https://www.atticusprojectai.org/cuad) contracts (CC BY 4.0). On 98 it had not been tuned on, it found 91 of the 119 we looked for:
+
+| Clause | Found |
+|---|---|
+| How the contract is renewed or extended | 16 of 25 |
+| The deadline to stop a renewal | 13 of 15 |
+| Ending it early without a reason | 24 of 28 |
+| Limits on what they owe you | 31 of 40 |
+| Penalties and termination fees | 7 of 11 |
+
+It also marks too much: where the lawyers marked no such clause, it still pointed at something 152 of 371 times. Most of those counts come from the two rows where any deadline counts as a match. These are business contracts. Leases, letters, costs and photo reading have not been measured on real documents.
+
+**How well it checks a summary.** We planted errors in good rewrites of US federal regulations it had not seen:
 
 | | Test 1 | Test 2 | Our bar | |
 |---|---|---|---|---|
@@ -35,7 +50,7 @@ python web/build.py
 python -m http.server 8000 --directory web/dist
 ```
 
-Then open http://localhost:8000. The first build downloads about 14 MB. No GPU or server is needed, also after publishing. The site uses Pyodide, PDF.js, Schibsted Grotesk and Source Serif 4; their licences are published with it in `vendor/`.
+Then open http://localhost:8000. The first build downloads about 21 MB. No GPU or server is needed, also after publishing. The site uses Pyodide, PDF.js, Tesseract, Schibsted Grotesk and Source Serif 4; their licences are published with it in `vendor/`.
 
 ### Publish it
 

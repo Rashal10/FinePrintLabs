@@ -145,9 +145,14 @@ def action_card(text: str) -> Dict:
 
 _TRAPS = [
     ("Renews by itself", "You may keep paying unless you cancel in time.",
-     r"\b(?:auto(?:matically|matic|-)?\s*renew\w*|renews?\s+automatically|automatic\s+(?:renewal|extension)|deemed\s+renewed|(?:shall|will)\s+(?:be\s+)?(?:renew(?:ed)?|extend(?:ed)?)\s+(?:for|automatically))"),
+     r"\b(?:auto(?:matically|matic|-)?\s*renew\w*|renews?\s+automatically|automatic\s+(?:renewal|extension)|deemed\s+renewed|(?:shall|will)\s+(?:be\s+)?(?:renew(?:ed)?|extend(?:ed)?)\s+(?:for|automatically)|"
+     r"automatically\s+(?:be\s+)?(?:re-?new|extend|prolong|continue|roll)\w*|(?:renew|extend|prolong|continu)\w*\s+automatically|"
+     r"(?:continue|remain\s+in|effective)\b[^.;]{0,140}\b(?:thereafter|indefinitely|month[\s-]+to[\s-]+month|year[\s-]+to[\s-]+year)\b[^.;]{0,60}\buntil\b[^.;]{0,30}\b(?:terminat|cancel)\w*|"
+     r"month[\s-]+to[\s-]+month\b[^.;]{0,40}\buntil\b)"),
     ("Cancelling has a deadline", "Miss this window and you may be locked in.",
      r"\b(?:cancel\w*|terminat\w*|non-?renew\w*)\b[^.;]{0,120}\b(?:at\s+least|no\s+later\s+than|not\s+less\s+than|within|prior\s+to|in\s+advance)\b|\b(?:at\s+least|not\s+less\s+than)\b[^.;]{0,60}\bnotice\b[^.;]{0,60}\b(?:cancel\w*|terminat\w*|vacat\w*|renew\w*)"),
+    ("It can be ended early", "Check who can end it, and how much warning they must give.",
+     r"\b(?:may|can|right\s+to|entitled\s+to|option\s+to)\s+(?:also\s+|elect\s+to\s+|immediately\s+)?(?:terminate|cancel|end)\b[^.;]{0,140}?\b(?:at\s+any\s+time|for\s+any\s+(?:or\s+no\s+)?reason|without\s+(?:any\s+)?(?:cause|reason)|for\s+convenience|(?:up)?on\b[^.;]{0,50}\bnotice|by\s+(?:giving|providing)\b[^.;]{0,70}\bnotice)"),
     ("Money you will not get back", "This payment is not refundable, or can be kept.",
      r"\b(?:non-?refundable|not\s+(?:be\s+)?refund(?:able|ed)|no\s+refunds?|forfeit\w*)"),
     ("Fee or penalty", "Check when this is charged and how much it is.",
@@ -159,7 +164,10 @@ _TRAPS = [
     ("You give up a right", "Make sure you know which right this is.",
      r"\bwaive[sd]?\b|\bwaiver\s+of\b|\brelinquish\w*|\brelease\w*\s+(?:and\s+discharge|\w+\s+from\s+(?:any|all))"),
     ("They limit what they owe you", "If something goes wrong, you may recover little or nothing.",
-     r"\b(?:not\s+(?:be\s+)?(?:liable|responsible)|no\s+liability|hold\s+harmless|indemnif\w+|as[\s-]is\b)"),
+     r"\b(?:not\s+(?:be\s+)?(?:held\s+)?(?:liable|responsible)|no\s+liability|(?:in\s+no\s+event|under\s+no\s+circumstances|neither)\b[^.;]{0,160}\b(?:liable|liability|responsible)|"
+     r"liability\b[^.;]{0,160}\b(?:limited\s+to|(?:not|never)\s+exceed|exceed)|disclaim\w*\b[^.;]{0,60}\bliabilit\w+|(?:limited|capped)\b[^.;]{0,30}\bdirect\s+damages|as[\s-]is\b)"),
+    ("You may have to cover their losses", "You could be asked to pay their costs or claims against them.",
+     r"\b(?:indemnif\w+|hold\s+(?:\w+\s+){0,4}harmless)"),
     ("Payments taken by themselves", "Money can be taken from your account without asking each time.",
      r"\b(?:automatic\s+(?:payment|debit|withdrawal)|automatically\s+(?:charged?|debit\w*|deduct\w*)|auto-?pay|preauthorized)"),
     ("Your information may be shared", "Check who gets it and whether you can say no.",

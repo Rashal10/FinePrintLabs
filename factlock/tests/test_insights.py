@@ -1,9 +1,13 @@
+import base64
+import io
 import json
+import zipfile
 from datetime import date, datetime
 
 import pytest
 
 from factlock import api, cli
+from factlock.api import run
 from factlock.insights import action_card, calendar_file, compare_versions, deadlines, due_date, traps
 
 
@@ -112,3 +116,70 @@ def test_plant_reports_what_was_changed():
     text = "Pay the $250 fee within 30 days."
     planted = json.loads(api.run("plant", json.dumps({"source": text, "rewrite": text})))
     assert planted and all(p["text"] != text for p in planted)
+
+
+# --- costs, next steps, sender, Word files ---------------------------------------------------
+
+def _read(text):
+    return json.loads(run("read", json.dumps({"text": text})))
+
+
+def test_costs_say_what_each_amount_is_for():
+    costs = _read("Your plan costs $38.00 per month for the first 6 months. After that, the price is $62.00 per month. "
+                  "The setup fee is $30. If a payment fails, we will charge a returned payment fee of $20.00. We will refund you $50.")["costs"]
+    assert [(c["amount"], c["label"], c["every"], c["when"], c["from"], c["to"]) for c in costs] == [
+        (38, "Plan", "month", "regular", 1, 6), (62, "Price", "month", "regular", 7, None), (30, "Setup fee", None, "once", 1, None),
+        (20, "Returned payment fee", None, "if", 1, None), (50, "", None, "back", 1, None)]
+
+
+@pytest.mark.parametrize("sentence, who, action, topic", [
+    ("To stop the renewal, you must send written notice at least 60 days before the end of the term.", "you", "Send written notice to stop the renewal", "leave"),
+    ("You must pay the full amount within 14 days of receiving this notice.", "you", "Pay the full amount", "pay"),
+    ("Within 30 days of receipt, the tenant must return the keys.", "you", "Return the keys", None),
+    ("We may ask the court to end your lease within 30 days of this notice.", "them", "Ask the court to end your lease", None),
+    ("If you want to opt out of arbitration, you must write to us by June 30, 2027.", "you", "Write to us", "arbitration"),
+    ("To do so, you must send us a request no later than March 20, 2027.", "you", "Send us a request", None),
+    ("You must not enter within 10 days of treatment.", "you", None, None),
+])
+def test_deadlines_say_who_must_do_what(sentence, who, action, topic):
+    (item,) = _read(sentence)["card"]["deadlines"]
+    assert (item["who"], item["action"], item["topic"]) == (who, action, topic)
+
+
+@pytest.mark.parametrize("first_line, name", [
+    ("EXAMPLE FITNESS CLUB", "Example Fitness Club"), ("Bank of Example", "Bank of Example"), ("Dear Sam,", None), ("Rental agreement", None),
+    ("Notice about unpaid rent", None), ("You must pay the rent.", None), ("12345 Main Street", None)])
+def test_sender_is_only_named_when_the_first_line_is_a_name(first_line, name):
+    assert _read(first_line + "\n\nYou must pay $5.")["sender"] == name
+
+
+@pytest.mark.parametrize("sentence, title", [
+    ("This Agreement shall continue in effect thereafter until terminated by either party.", "Renews by itself"),
+    ("The term will be automatically extended for one year.", "Renews by itself"),
+    ("Either party may terminate this agreement by giving the other party thirty days' prior written notice.", "It can be ended early"),
+    ("In no event will either party be liable for any indirect damages.", "They limit what they owe you"),
+    ("Your liability shall not exceed fifty dollars.", "They limit what they owe you"),
+    ("You agree to indemnify the company.", "You may have to cover their losses")])
+def test_wording_from_real_contracts(sentence, title):
+    assert title in [t["title"] for t in _read(sentence)["traps"]]
+
+
+def test_a_right_that_does_not_extend_is_not_a_renewal():
+    assert "Renews by itself" not in [t["title"] for t in _read("The parties may agree in writing to extend this agreement.")["traps"]]
+
+
+def _docx(body, name="word/document.xml"):
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as z:
+        z.writestr(name, f'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{body}</w:body></w:document>')
+    return base64.b64encode(data.getvalue()).decode()
+
+
+def test_word_files_keep_paragraphs_and_drop_deleted_text():
+    file = _docx("<w:p><w:r><w:t>Pay </w:t></w:r><w:r><w:t>$5.</w:t></w:r></w:p><w:p><w:del><w:r><w:delText>Old</w:delText></w:r></w:del><w:r><w:t>New</w:t><w:br/><w:t>line</w:t></w:r></w:p>")
+    assert json.loads(run("word", json.dumps({"file": file}))) == {"text": "Pay $5.\n\nNew\nline"}
+
+
+@pytest.mark.parametrize("file", [base64.b64encode(b"not a zip").decode(), _docx("", "other.xml")])
+def test_a_broken_word_file_gives_a_message(file):
+    assert "could not be opened" in json.loads(run("word", json.dumps({"file": file})))["error"]

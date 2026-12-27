@@ -1,0 +1,266 @@
+{
+  "pairs": 31,
+  "planted_errors": 173,
+  "caught": 0.8786,
+  "caught_critical": 0.899,
+  "critical_errors": 99,
+  "false_alarm_rate": 0.1613,
+  "facts_confirmed": 0.8203,
+  "by_kind": {
+    "amount_nudged": {
+      "caught": 5,
+      "marked_unverified": 0,
+      "total": 5
+    },
+    "amount_times_10": {
+      "caught": 5,
+      "marked_unverified": 0,
+      "total": 5
+    },
+    "date_shifted": {
+      "caught": 5,
+      "marked_unverified": 0,
+      "total": 5
+    },
+    "exception_dropped": {
+      "caught": 1,
+      "marked_unverified": 1,
+      "total": 2
+    },
+    "invented_fact": {
+      "caught": 31,
+      "marked_unverified": 0,
+      "total": 31
+    },
+    "limit_flipped": {
+      "caught": 14,
+      "marked_unverified": 0,
+      "total": 19
+    },
+    "must_became_may": {
+      "caught": 10,
+      "marked_unverified": 1,
+      "total": 14
+    },
+    "negation_added": {
+      "caught": 15,
+      "marked_unverified": 1,
+      "total": 21
+    },
+    "negation_dropped": {
+      "caught": 7,
+      "marked_unverified": 2,
+      "total": 11
+    },
+    "parties_swapped": {
+      "caught": 2,
+      "marked_unverified": 0,
+      "total": 2
+    },
+    "percent_changed": {
+      "caught": 6,
+      "marked_unverified": 0,
+      "total": 6
+    },
+    "period_changed": {
+      "caught": 22,
+      "marked_unverified": 0,
+      "total": 22
+    },
+    "unit_changed": {
+      "caught": 24,
+      "marked_unverified": 0,
+      "total": 24
+    },
+    "values_swapped": {
+      "caught": 5,
+      "marked_unverified": 0,
+      "total": 6
+    }
+  },
+  "false_alarms": [
+    {
+      "id": "cfr-025",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is required; the rewrite says it is allowed or possible.",
+          "source": "any payments due shall be used only for the personal needs of the beneficiary and",
+          "rewrite": "any payments may be used only for the beneficiary's personal needs"
+        }
+      ]
+    },
+    {
+      "id": "cfr-027",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is negated; the rewrite says it is required.",
+          "source": "not a payee for at least five beneficiaries",
+          "rewrite": "A qualified organization must regularly serve as payee for at least five beneficiaries at the same time."
+        }
+      ]
+    },
+    {
+      "id": "cfr-067",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is negated; the rewrite says it is stated as fact.",
+          "source": "if the deposit is [not] made.)",
+          "rewrite": "If you have direct deposits from the same person or company at least once every 60 days"
+        }
+      ]
+    },
+    {
+      "id": "cfr-095",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is negated; the rewrite says it is required.",
+          "source": "This notification does not satisfy reporting requirements imposed by applicable State law.",
+          "rewrite": "still have to report it under State law."
+        }
+      ]
+    },
+    {
+      "id": "cfr-114",
+      "alarms": [
+        {
+          "kind": "obligation",
+          "message": "The original says this is allowed or possible; the rewrite says it is required.",
+          "source": "The allowable variation for beer meters as established by testing may not exceed ±0.5 percent.",
+          "rewrite": "Tests must show that a beer meter is off by no more than 0.5 percent."
+        }
+      ]
+    }
+  ],
+  "misses": [
+    {
+      "id": "cfr-011",
+      "kind": "negation_added",
+      "before": "will",
+      "after": "will not"
+    },
+    {
+      "id": "cfr-025",
+      "kind": "negation_dropped",
+      "before": "does not",
+      "after": "does"
+    },
+    {
+      "id": "cfr-032",
+      "kind": "negation_dropped",
+      "before": "cannot",
+      "after": "can"
+    },
+    {
+      "id": "cfr-032",
+      "kind": "limit_flipped",
+      "before": "more than",
+      "after": "less than"
+    },
+    {
+      "id": "cfr-036",
+      "kind": "values_swapped",
+      "before": "12 months / 504 hours",
+      "after": "504 hours / 12 months"
+    },
+    {
+      "id": "cfr-047",
+      "kind": "negation_added",
+      "before": "must",
+      "after": "must not"
+    },
+    {
+      "id": "cfr-047",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-055",
+      "kind": "negation_dropped",
+      "before": "does not",
+      "after": "does"
+    },
+    {
+      "id": "cfr-067",
+      "kind": "limit_flipped",
+      "before": "at least",
+      "after": "at most"
+    },
+    {
+      "id": "cfr-095",
+      "kind": "negation_dropped",
+      "before": "does not",
+      "after": "does"
+    },
+    {
+      "id": "cfr-095",
+      "kind": "negation_added",
+      "before": "must",
+      "after": "must not"
+    },
+    {
+      "id": "cfr-095",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-097",
+      "kind": "limit_flipped",
+      "before": "at least",
+      "after": "at most"
+    },
+    {
+      "id": "cfr-097",
+      "kind": "exception_dropped",
+      "before": ", unless the finder is a National Park Service employee",
+      "after": ""
+    },
+    {
+      "id": "cfr-114",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    },
+    {
+      "id": "cfr-114",
+      "kind": "limit_flipped",
+      "before": "no more than",
+      "after": "no less than"
+    },
+    {
+      "id": "cfr-114",
+      "kind": "limit_flipped",
+      "before": "more than",
+      "after": "less than"
+    },
+    {
+      "id": "cfr-119",
+      "kind": "negation_added",
+      "before": "must",
+      "after": "must not"
+    },
+    {
+      "id": "cfr-119",
+      "kind": "negation_added",
+      "before": "can",
+      "after": "cannot"
+    },
+    {
+      "id": "cfr-119",
+      "kind": "negation_added",
+      "before": "can",
+      "after": "cannot"
+    },
+    {
+      "id": "cfr-119",
+      "kind": "must_became_may",
+      "before": "must",
+      "after": "may"
+    }
+  ]
+}

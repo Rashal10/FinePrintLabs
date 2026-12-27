@@ -217,8 +217,8 @@ _BOUNDS = {
             "exceed", "exceeds", "exceeding", "greater than", "longer than", "above", "on or after", "from",
             "beginning", "beginning on", "starting", "starting on", "starts on", "effective", "since", "older than"],
 }
-_FILLER = r"(?:the|a|an|a total of|total of|a period of|approximately|about|midnight on|noon on|close of business on|end of|the end of|as of|on|of)"
-_BOUND_RX = [(name, len(phrase), re.compile(rf"\b{re.escape(phrase)}\s+(?:{_FILLER}\s+){{0,2}}$", re.I))
+_FILLER = r"(?:period of|the|a|an|a total of|total of|a period of|approximately|about|midnight on|noon on|close of business on|end of|the end of|as of|on|of)"
+_BOUND_RX = [(name, len(phrase), re.compile(rf"\b{re.escape(phrase)}\s+(?:{_FILLER}\s+){{0,2}}[±+]?$", re.I))
              for name, phrases in _BOUNDS.items() for phrase in phrases]
 _AFTER_BOUND = [("min", re.compile(r"^\s*(?:or|and)\s+(?:more|longer|older|over|later|after|above)\b", re.I)),
                 ("max", re.compile(r"^\s*(?:or|and)\s+(?:less|fewer|under|earlier|before|sooner|younger)\b|^\s*(?:max\b|maximum|at most|or below)", re.I))]

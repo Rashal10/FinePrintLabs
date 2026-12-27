@@ -36,8 +36,10 @@ def parse_number(text: str) -> float:
 _SYNONYMS = """
 pay payment payments paid paying remit remittance remitted owe owed owing
 send submit submitted submission file filed filing mail mailed deliver delivered delivery return returned transmit
-give provide provided provides furnish furnished supply supplied grant granted
-tell notify notified notification notice notices inform informed advise advised report reported contact
+give provide provided provides furnish furnished supply supplied grant granted available
+tell notify notified notification notice notices inform informed advise advised report reported contact acknowledge acknowledged
+complaint complaints complain complainant complainants
+way method methods manner means ways
 end terminate terminated terminates termination cancel cancelled canceled cancellation cancels discontinue stop stops stopped stopping
 start commence commenced commencement commences begin begins beginning effective starts started
 keep maintain maintained retain retained preserve store stored keeps
@@ -47,7 +49,8 @@ use utilize utilized utilization used using uses
 buy purchase purchased purchases purchaser
 sell sold selling sale
 help assist assistance assisted helps
-ask request requested requests requesting apply applied application applications applying
+ask request requested requests requesting
+apply applied application applications applying applies
 appeal appealed appeals dispute disputed contest hearing review reconsideration
 decide decision determination determined determine decides
 allow permit permitted allowed permission consent approval approve approved authorize authorized authorization
@@ -69,6 +72,8 @@ extend extension extended extensions
 renew renewal renewed renews
 write written writing letter
 show demonstrate proof prove evidence documentation document documents record records paperwork papers
+choose choice select selected selects selection elect elected election pick
+age aged old older
 wrong error incorrect mistake errors
 job employment work employed employee worker employees
 boss employer company
@@ -109,7 +114,7 @@ shall must may can could should would will might not no never cannot nt ll re ve
 unless except provided until when where while whether because since however also only just
 there here hereby herein hereof hereto hereunder thereof therein thereto therefor pursuant accordance
 applicable respective aforementioned notwithstanding please make makes made making take takes
-order event case least most more less before after prior later earlier following amount first th st nd rd
+still also already order event case least most more less before after prior later earlier following amount first th st nd rd
 respect regard purpose purposes
 """.split())
 
@@ -130,8 +135,9 @@ def stem(word: str) -> str:
             break
     if len(base) > 3 and base[-1] == base[-2] and base[-1] not in "ls":
         base = base[:-1]
-    if base in _CANONICAL:
-        return _CANONICAL[base]
+    for form in (base, base + "e"):
+        if form in _CANONICAL:
+            return _CANONICAL[form]
     base = base.rstrip("e") if len(base) > 3 else base
     return _CANONICAL.get(base, base)
 

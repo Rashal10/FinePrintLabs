@@ -225,6 +225,19 @@ def _score(a: Clause, b: Clause) -> float:
     return score
 
 
+def _excused(clause: Clause, match: Clause) -> bool:
+    """'May be used only for X' says the same as 'must be used for X' or 'must not be used for Y'."""
+    return match.limited and not clause.limited and (clause.negated or match.force == "may") or (
+        clause.force == "must" and match.force == "may" and match.limited)
+
+
+def _explained_elsewhere(match: Clause, clause: Clause, source: List[Clause]) -> bool:
+    """True when the rewrite's statement agrees with a different part of the original at least as well."""
+    mine, shared = _score(match, clause), len(match.stems & clause.stems)
+    return any(other is not clause and _score(match, other) >= mine and len(match.stems & other.stems) >= shared
+               and (other.force == match.force or (clause.negated and not other.negated)) for other in source)
+
+
 def _compare_clauses(source_text: str, rewrite_text: str) -> List[Finding]:
     source, rewrite = read_clauses(source_text), read_clauses(rewrite_text)
     source_roles = {r for r in map(role_in, re.findall(r"[A-Za-z]+", source_text)) if r}
@@ -265,7 +278,9 @@ def _compare_clauses(source_text: str, rewrite_text: str) -> List[Finding]:
                                         f"in the rewrite it is about the {match.role}.", source=where, rewrite=there))
             else:
                 findings.append(Finding(KEPT, "obligation", f"Both say this {_SAYS[clause.force]}.", source=where, rewrite=there))
-        elif match.force in _BREAKS[clause.force] and top >= STRONG and not (clause.negated and match.limited and not clause.limited):
+        elif (match.force in _BREAKS[clause.force] and top >= STRONG and not _excused(clause, match)
+              and not _explained_elsewhere(match, clause, source)
+              and (clause.force != "not" or clause.head in match.stems)):
             findings.append(Finding(CHANGED, "obligation", f"The original says this {_SAYS[clause.force]}; "
                                     f"the rewrite says it {_SAYS[match.force]}.", source=where, rewrite=there))
         else:

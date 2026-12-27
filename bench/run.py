@@ -18,8 +18,11 @@ from factlock import check  # noqa: E402
 from factlock.mutate import mutate  # noqa: E402
 
 # The launch gates cover the errors that hurt people most.
-CRITICAL = {"amount_times_10", "amount_nudged", "percent_changed", "period_changed", "unit_changed",
-            "date_shifted", "negation_dropped", "negation_added"}
+GROUPS = {
+    "values": {"amount_times_10", "amount_nudged", "percent_changed", "period_changed", "unit_changed", "date_shifted"},
+    "negation": {"negation_dropped", "negation_added"},
+}
+CRITICAL = set().union(*GROUPS.values())
 
 
 def signature(finding):
@@ -54,6 +57,7 @@ def evaluate(rows, verbose=False):
         "caught": round(sum(caught.values()) / max(1, sum(total.values())), 4),
         "caught_critical": round(sum(caught[k] for k in CRITICAL) / max(1, critical), 4),
         "critical_errors": critical,
+        "groups": {g: {"caught": sum(caught[k] for k in kinds), "total": sum(total[k] for k in kinds)} for g, kinds in GROUPS.items()},
         "false_alarm_rate": round(len(false_alarms) / max(1, len(rows)), 4),
         "facts_confirmed": round(kept / max(1, facts), 4),
         "by_kind": {k: {"caught": caught[k], "marked_unverified": hinted[k], "total": total[k]} for k in sorted(total)},
@@ -98,6 +102,7 @@ def main():
     print(f"{result['pairs']} pairs, {result['planted_errors']} planted errors")
     print(f"caught {result['caught']:.1%} | critical {result['caught_critical']:.1%} of {result['critical_errors']} | "
           f"false alarms on {result['false_alarm_rate']:.1%} of good rewrites | facts confirmed {result['facts_confirmed']:.1%}")
+    print("gates:", {g: f"{n['caught']}/{n['total']}" for g, n in result["groups"].items()})
     for kind, n in result["by_kind"].items():
         print(f"  {kind:20} {n['caught']:4}/{n['total']:<4} (+{n['marked_unverified']} marked unverified)")
     if args.rouge:

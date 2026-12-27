@@ -5,7 +5,7 @@ Two projects about the same problem: long documents hide the things that matter.
 | Project | What it does | Status |
 |---|---|---|
 | **[FactLocker](../../tree/factlocker)** | Finds the catch in leases, contracts and official letters, and checks whether a summary changed the facts | Working website, beta |
-| **[TLDRx](../../tree/tldrx)** | Summarizes clinical notes with a small fine-tuned model | Research code, not trained yet. Never use it for real patients |
+| **[TLDRx](../../tree/tldrx)** | Shows how one wrong word in a medical summary can change a dose, and catches many of those mistakes | Working demo with made-up patients. Never use it for real patients |
 
 ## FactLocker
 
@@ -19,9 +19,11 @@ This is information, not legal advice.
 
 ## TLDRx
 
-"TL;DR" plus "Rx". It trains a small open model to turn long discharge notes into short, structured summaries.
+"TL;DR" plus "Rx". Hold an X-ray over a medical summary and see what the doctor's note really says. The branch also has the training code for a model that writes such summaries. That model isn't trained yet.
 
-[Code and README](../../tree/tldrx)
+**[Open the website](https://rashal10.github.io/FinePrintLabs/tldrx/)** · [Code and test results](../../tree/tldrx)
+
+[![TLDRx home page](https://raw.githubusercontent.com/Rashal10/FinePrintLabs/tldrx/web/share.png)](https://rashal10.github.io/FinePrintLabs/tldrx/)
 
 ## Get the code
 

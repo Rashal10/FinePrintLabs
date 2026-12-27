@@ -1,4 +1,4 @@
-# Publishes the website from the factlocker branch to GitHub Pages. It only runs when someone starts it by hand:
+# Publishes both websites to GitHub Pages: FactLocker at the main address and TLDRx under /tldrx/. It only runs when someone starts it by hand:
 # Actions > Publish website > Run workflow. An ordinary push never changes the live site.
 name: Publish website
 on: workflow_dispatch
@@ -14,12 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: factlocker # the website lives on this branch, not on main
+          ref: factlocker # the websites live on their own branches, not on main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: tldrx
+          path: tldrx
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
       - run: pip install "./factlocker[test]" && pytest factlocker/tests
+      - run: npm test --prefix tldrx
       - run: python web/build.py
+      - run: cp -r tldrx/web web/dist/tldrx
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: web/dist

@@ -65,13 +65,12 @@ Then open http://localhost:8000. The first build downloads about 21 MB. No GPU o
 
 ### Publish it
 
-It is hosted free on GitHub Pages and only changes when you start the publish step by hand. GitHub shows that step only if this branch is the default one.
+It is hosted free on GitHub Pages and only changes when you start the publish step by hand. That step is kept on the `main` branch and always builds the website from this one.
 
-1. **Settings > General > Default branch:** choose `factlocker` (once).
-2. **Settings > Pages > Source:** choose **GitHub Actions** (once).
-3. **Actions > Publish website > Run workflow**, on the `factlocker` branch.
+1. **Settings > Pages > Source:** choose **GitHub Actions** (once).
+2. **Actions > Publish website > Run workflow**, on the `main` branch.
 
-The site's address follows the repository's name, so rename the repository before you publish.
+The site's address follows the repository's name.
 
 ## The rewriter
 

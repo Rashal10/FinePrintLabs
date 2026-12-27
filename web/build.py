@@ -10,12 +10,14 @@ so the page never has to contact anyone else.
 
 import base64
 import hashlib
+import http.client
 import io
 import json
 import os
 import re
 import shutil
 import sys
+import time
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -34,11 +36,23 @@ EARLY_STYLE = "@media (prefers-reduced-motion: no-preference) { @view-transition
 EARLY_HASH = "sha256-" + base64.b64encode(hashlib.sha256(EARLY_STYLE.encode()).digest()).decode()
 
 
+def download(name: str, url: str) -> bytes:
+    """Servers sometimes refuse or drop a request for a moment, so try a few times before giving up."""
+    for wait in (2, 5, 10, None):
+        try:
+            return urllib.request.urlopen(url, timeout=60).read()
+        except (OSError, http.client.HTTPException) as error:
+            if wait is None:
+                sys.exit(f"Could not download {name} from {url}\n  {error}")
+            print(f"{name}: {error}. Trying again in {wait} seconds")
+            time.sleep(wait)
+
+
 def fetch(name: str, url: str, sha256: str) -> Path:
     path = CACHE / f"{sha256[:16]}-{name}"
     if not path.exists():
         print("Downloading", name)
-        data = urllib.request.urlopen(url, timeout=120).read()
+        data = download(name, url)
         found = hashlib.sha256(data).hexdigest()
         if found != sha256:
             sys.exit(f"{name} does not match its expected hash.\n  expected {sha256}\n  found    {found}")

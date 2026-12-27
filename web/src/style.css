@@ -342,7 +342,7 @@ dialog form { display: grid; gap: .85rem; } dialog label { font-weight: 650; } d
 @media (min-width: 32.01rem) and (max-width: 74rem) {
   .signature { display: none; } .page.front { padding-right: 3.6rem; }
 }
-@media (max-width: 44rem) { .n1 { right: -1.2rem; } }
+@media (min-width: 32.01rem) and (max-width: 47.9rem) { .scene { min-height: 37rem; } .n1 { right: -1.2rem; } .page.front { padding-right: 7.6rem; } }
 @media (max-width: 32rem) {
   .start .big, .tool .row .big { flex: 1 1 100%; }
   .scene { min-height: 35.5rem; }

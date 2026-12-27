@@ -1,0 +1,10 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.egg-info/
+
+# Local editor and preview settings
+/.claude/
+

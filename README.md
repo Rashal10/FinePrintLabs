@@ -1,58 +1,33 @@
-# LanguageSystemsLab
+# FinePrintLabs
 
-Independent research exploring **constraint-aware language model fine-tuning** for high-stakes text domains where standard approaches fail to preserve semantic fidelity.
+Two projects about the same problem: long documents hide the things that matter. Each one has its own branch with its own code and README.
 
----
+| Project | What it does | Status |
+|---|---|---|
+| **[FactLocker](../../tree/factlocker)** | Finds the catch in leases, contracts and official letters, and checks whether a summary changed the facts | Working website, beta |
+| **[TLDRx](../../tree/tldrx)** | Summarizes clinical notes with a small fine-tuned model | Research code, not trained yet. Never use it for real patients |
 
-## Research Projects
+## FactLocker
 
-### ClicNotes — Clinical Summarization with Resource-Efficient Fine-tuning
+Open a contract, a letter or a photo of one. It shows the deadlines, the costs and the clauses to watch out for. It runs in your browser, so your document never leaves your device.
 
-Discharge notes in EHR systems are unstructured and verbose, creating cognitive burden for downstream clinicians. This project investigates **parameter-efficient fine-tuning** of LLaMA 3 8B using QLoRA (4-bit NF4 quantization + low-rank adaptation) for structured clinical summarization.
+**[Open the website](https://rashal10.github.io/FinePrintLabs/)** · [Code and accuracy results](../../tree/factlocker)
 
-**SOTA Features:**
-- **QLoRA (4-bit NF4)** — Latest quantization method enabling 8B parameter training on 6GB VRAM
-- **LLaMA 3 Architecture** — Meta's most recent open-weight foundation model with improved reasoning
-- **PEFT/LoRA** — Parameter-efficient fine-tuning avoiding full model weight updates
-- **TRL SFTTrainer** — HuggingFace's supervised fine-tuning framework with gradient checkpointing
-- **Flash Attention 2** — Memory-efficient attention for longer clinical context windows
+[![FactLocker home page](https://raw.githubusercontent.com/Rashal10/FinePrintLabs/factlocker/web/src/share.png)](https://rashal10.github.io/FinePrintLabs/)
 
-**Technical Contributions:**
-- Demonstrated effective fine-tuning on consumer-grade hardware (6GB VRAM) via aggressive quantization
-- Benchmarked on Asclepius and MIMIC-III; evaluated using ROUGE-L and METEOR
-- Explored prompt engineering for section-aware extraction (chief complaint, hospital course, discharge instructions)
+This is information, not legal advice.
 
----
+## TLDRx
 
-### AmbiGov — Loss-Constrained Simplification for Legal Text
+"TL;DR" plus "Rx". It trains a small open model to turn long discharge notes into short, structured summaries.
 
-Text simplification models optimize fluency metrics (BLEU, SARI) but routinely drop semantically critical elements—dates defining deadlines, modal verbs indicating obligation strength, conditional clauses establishing exceptions. In legal/bureaucratic documents, such omissions invalidate utility.
+[Code and README](../../tree/tldrx)
 
-**SOTA Features:**
-- **Custom Composite Loss** — Novel `L = L_lm × w_section + α × L_omission` extending standard cross-entropy
-- **Section-Aware Weighting** — Dynamic loss scaling based on document structure (deadlines > preamble)
-- **Multi-Objective Optimization** — Jointly optimizes fluency, compression, and element preservation
-- **Differentiable Element Matching** — Soft matching for gradient flow through discrete element detection
-- **T5/BART Encoder-Decoder** — Transformer architectures proven for abstractive reformulation
+## Get the code
 
-**Technical Contributions:**
-- Proposed a composite loss function with section-aware weighting
-- Critical element extraction via pattern matching for dates, legal modals, and conditional markers
-- Achieved **94.2% element recall** at 58% compression with +4.2 grade-level improvement
+This branch is only the front page. Download the project you want:
 
-**Ablation:** Omission penalty α=0.3 optimally balances preservation vs. compression; α=0 yields only 71.3% recall.
-
----
-
-## Methods & Tools
-
-| Area         | Stack                                          |
-|--------------|------------------------------------------------|
-| Models       | LLaMA 3 8B, T5, BART                           |
-| Fine-tuning  | QLoRA, PEFT, bitsandbytes, TRL (SFTTrainer)    |
-| Evaluation   | ROUGE-1/2/L, METEOR, custom element recall     |
-| Hardware     | RTX 3060 (6GB), gradient checkpointing enabled |
-
----
-
-*Developed independently as part of ongoing work in applied NLP for specialized domains.*
+```bash
+git clone -b factlocker https://github.com/Rashal10/FinePrintLabs.git
+git clone -b tldrx https://github.com/Rashal10/FinePrintLabs.git
+```

@@ -1,4 +1,4 @@
-"""Model configuration for LLaMA 3 8B with QLoRA."""
+"""Model configuration for QLoRA fine-tuning."""
 
 from dataclasses import dataclass, replace
 from typing import List, Optional
@@ -6,9 +6,9 @@ from typing import List, Optional
 
 @dataclass
 class ModelConfig:
-    """LLaMA 3 8B with QLoRA adapter settings."""
+    """Base model, quantization, LoRA and generation settings."""
     
-    model_name: str = "meta-llama/Meta-Llama-3-8B-Instruct"
+    model_name: str = "Qwen/Qwen3-1.7B"  # Apache 2.0, no access request needed
     
     # 4-bit quantization
     load_in_4bit: bool = True
@@ -25,11 +25,9 @@ class ModelConfig:
     task_type: str = "CAUSAL_LM"
     bias: str = "none"
     
-    # Generation
+    # Generation is always greedy: sampling can change a dose from one run to the next.
     max_new_tokens: int = 512
-    temperature: float = 0.7
-    top_p: float = 0.9
-    do_sample: bool = True
+    max_input_tokens: int = 4096
     
     def __post_init__(self):
         if self.target_modules is None:
@@ -58,14 +56,6 @@ class ModelConfig:
             "bias": self.bias,
         }
     
-    def get_generation_config_dict(self) -> dict:
-        return {
-            "max_new_tokens": self.max_new_tokens,
-            "temperature": self.temperature,
-            "top_p": self.top_p,
-            "do_sample": self.do_sample,
-        }
-
 
 MODEL_CONFIGS = {
     "default": ModelConfig(),

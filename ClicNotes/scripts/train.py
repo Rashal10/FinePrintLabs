@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 """Training script for clinical notes summarization with QLoRA."""
 
-import os
 import sys
 import argparse
 from pathlib import Path
@@ -11,7 +10,7 @@ import logging
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from config.training_config import TrainingConfig, get_training_config
-from config.model_config import ModelConfig, get_model_config
+from config.model_config import get_model_config
 from data.dataset import (
     load_mimic_data,
     create_summarization_pairs,
@@ -20,7 +19,6 @@ from data.dataset import (
     load_asclepius_dataset,
 )
 from training.trainer import ClinicalSummarizationTrainer
-from datasets import Dataset
 
 logging.basicConfig(
     level=logging.INFO,
@@ -31,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Fine-tune LLaMA 3 8B for clinical summarization"
+        description="Fine-tune a small language model for clinical summarization"
     )
     
     parser.add_argument("--data_path", type=str, default=None,
@@ -55,16 +53,14 @@ def parse_args():
     parser.add_argument("--gradient_accumulation_steps", type=int, default=None,
                         help="Gradient accumulation steps (default: from --config)")
     parser.add_argument("--model_name", type=str,
-                        default="meta-llama/Meta-Llama-3-8B-Instruct",
-                        help="Base model name")
+                        default=get_model_config().model_name,
+                        help="Base model name (default: %(default)s)")
     parser.add_argument("--lora_r", type=int, default=64, help="LoRA rank")
     parser.add_argument("--lora_alpha", type=int, default=128, help="LoRA alpha")
     parser.add_argument("--resume_from", type=str, default=None,
                         help="Path to checkpoint to resume from")
     parser.add_argument("--config", type=str, default="default",
                         help="Configuration preset (default, debug, full_training)")
-    parser.add_argument("--hf_token", type=str, default=None,
-                        help="HuggingFace token (or set HF_TOKEN env var)")
     parser.add_argument("--wandb", action="store_true",
                         help="Enable Weights & Biases logging")
     
@@ -102,12 +98,6 @@ def main():
     logger.info("Clinical Notes Summarizer - Training")
     logger.info("=" * 60)
     
-    hf_token = args.hf_token or os.getenv("HF_TOKEN")
-    if not hf_token:
-        logger.warning(
-            "No HuggingFace token provided. Set HF_TOKEN env var or use --hf_token"
-        )
-    
     # Build configs from args
     training_config = build_training_config(args)
     max_samples = training_config.max_samples
@@ -134,27 +124,19 @@ def main():
         logger.error("Please provide one of: --use_asclepius, --use_sample_data, or --data_path")
         sys.exit(1)
     
-    train_df, val_df = create_train_val_split(df, train_ratio=0.9)
-    train_dataset = Dataset.from_pandas(train_df[["text", "summary"]])
-    val_dataset = Dataset.from_pandas(val_df[["text", "summary"]])
-    
-    logger.info(f"Training samples: {len(train_dataset)}")
-    logger.info(f"Validation samples: {len(val_dataset)}")
+    train_df, val_df = create_train_val_split(
+        df, train_ratio=training_config.train_split, seed=training_config.seed
+    )
     
     # Train
     trainer = ClinicalSummarizationTrainer(
         training_config=training_config,
         model_config=model_config,
-        hf_token=hf_token,
     )
     trainer.setup()
     
     logger.info("Starting training...")
-    trainer.train(
-        train_dataset=train_dataset,
-        val_dataset=val_dataset,
-        resume_from_checkpoint=args.resume_from,
-    )
+    trainer.train(train_df, val_df, resume_from_checkpoint=args.resume_from)
     
     save_path = trainer.save_model()
     

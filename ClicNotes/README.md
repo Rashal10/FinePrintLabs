@@ -1,6 +1,6 @@
 # ClicNotes
 
-Fine-tuning **LLaMA 3 8B Instruct** for clinical note summarization using **QLoRA** (4-bit quantization + LoRA). The goal is to turn verbose discharge notes into structured summaries.
+Fine-tuning a small open model (**Qwen3 1.7B** by default) for clinical note summarization using **QLoRA** (4-bit quantization + LoRA). The goal is to turn verbose discharge notes into structured summaries.
 
 > **Status: work in progress.** No trained model or reproduced results yet. Research code only, not for clinical use. See [Known limitations](#known-limitations).
 
@@ -27,24 +27,23 @@ An illustration of the intended format, not model output:
 
 | Components  | Implementation                            |
 |-------------|-------------------------------------------|
-| Base Model  | LLaMA 3 8B (Meta-Llama-3-8B-Instruct)     |
+| Base Model  | Qwen3 1.7B (Apache 2.0), or another chat model with `--model_name` |
 | Fine-tuning | QLoRA via PEFT + bitsandbytes (4-bit NF4) |
 | Training    | SFTTrainer from TRL                       |
 | Metrics     | ROUGE-1/2/L, METEOR                       |
 
 ## Setup
 
-Needs Python 3.10+, a CUDA build of PyTorch 2.1+, and [access to LLaMA 3](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct) on Hugging Face.
+Needs Python 3.10+ and a CUDA build of PyTorch 2.8+. Use a virtual environment.
 
 ```bash
 cd ClicNotes
 pip install -r requirements.txt
-cp .env.example .env   # then add your HF_TOKEN
 ```
 
-The Hugging Face libraries are pinned because the trainer relies on APIs that later `trl` releases removed. Use a separate virtual environment.
+The default model needs no account. For a gated model such as LLaMA 3, copy `.env.example` to `.env` and add your `HF_TOKEN`. If you share a model built on LLaMA 3, its licence has naming and attribution rules.
 
-**GPU memory:** the weights alone are estimated to need about 7.7GB during training setup, before adapters, optimizer state and activations. Expect 6GB cards to run out of memory; 12GB or more is a safer starting point. This is an estimate, not a measurement.
+**GPU memory has not been measured yet.** If you run out, lower `--max_seq_length` or `--batch_size`.
 
 ## Data Options
 
@@ -110,10 +109,18 @@ ClicNotes/
 └── requirements.txt
 ```
 
+## How the data is prepared
+
+- **Asclepius:** only the `Summarization` task is used, with its written answers as targets. Its licence is CC BY-NC-SA 4.0, so treat any model trained on it as non-commercial.
+- **MIMIC-III:** the hospital course, assessment and discharge diagnosis become the target and are **removed from the note**, so the model cannot just copy them.
+- **Identifiers** such as dates, phone numbers and record numbers are masked in both the note and the summary. This is not certified de-identification.
+- **Splits are by patient**, so nobody is in both training and validation.
+- **Long notes are shortened in the middle** to fit, and the number shortened is logged. Summaries are never cut: if one is too long, the pair is left out.
+- **Output is deterministic.** Sampling and repetition penalties are off, because both can change a number.
+
 ## Known limitations
 
-- **Training targets are extracts, not real summaries.** They are cut from the input note, so the model learns to copy. The Asclepius dataset has a `Summarization` task with written answers that the loader does not use yet.
-- **Long notes can lose their summary.** The summary comes last in the prompt, so truncation at the maximum sequence length removes it first.
-- **Section parsing is approximate.** Short headers match inside other words: "Blood type:" is read as a physical exam (`pe:`).
-- **Splits are not grouped by patient**, so MIMIC-III notes from one patient can appear in both training and validation.
-- **ROUGE and METEOR do not measure clinical correctness.** A summary with a wrong dose can still score well.
+- **Never trained at full size.** Tests run the real pipeline on a tiny random model on a CPU. 4-bit loading and GPU training are untested.
+- **MIMIC-III targets are the author's own sections**, not purpose-written summaries. They may mention things that are not in the rest of the note, which can teach the model to make things up.
+- **ROUGE and METEOR do not measure clinical correctness.** A summary with a tenfold warfarin dose still scored 90.9 on ROUGE-1. There is no medication check yet.
+- **At the default length of 1024 tokens, many notes will be shortened.** Check the count in the log.

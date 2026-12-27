@@ -1,11 +1,6 @@
 """Training module for clinical summarization."""
 
-from .trainer import ClinicalSummarizationTrainer, train_model
 from .callbacks import LoggingCallback, MemoryCallback
+from .trainer import ClinicalSummarizationTrainer
 
-__all__ = [
-    "ClinicalSummarizationTrainer",
-    "train_model",
-    "LoggingCallback",
-    "MemoryCallback",
-]
+__all__ = ["ClinicalSummarizationTrainer", "LoggingCallback", "MemoryCallback"]

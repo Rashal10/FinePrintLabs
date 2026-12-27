@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 """Interactive demo for testing clinical summarization."""
 
-import os
 import sys
 import argparse
 from pathlib import Path
@@ -10,6 +9,7 @@ import logging
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from config.model_config import get_model_config
 from inference.summarizer import ClinicalSummarizer
 
 logging.basicConfig(level=logging.INFO)
@@ -143,12 +143,10 @@ def parse_args():
     
     parser.add_argument("--model_path", type=str, required=True,
                         help="Path to the fine-tuned model")
-    parser.add_argument("--hf_token", type=str, default=None,
-                        help="HuggingFace token")
+    parser.add_argument("--model_name", type=str, default=None,
+                        help="Base model it was trained from")
     parser.add_argument("--max_tokens", type=int, default=512,
                         help="Maximum tokens to generate")
-    parser.add_argument("--temperature", type=float, default=0.7,
-                        help="Sampling temperature")
     
     return parser.parse_args()
 
@@ -188,7 +186,6 @@ def run_interactive(summarizer, args):
             summary = summarizer.summarize(
                 clinical_note,
                 max_new_tokens=args.max_tokens,
-                temperature=args.temperature,
             )
             
             print("\n" + "-" * 40)
@@ -224,7 +221,6 @@ def run_examples(summarizer, args):
         summary = summarizer.summarize(
             note,
             max_new_tokens=args.max_tokens,
-            temperature=args.temperature,
         )
         
         print("\nGENERATED SUMMARY:")
@@ -238,13 +234,13 @@ def main():
     args = parse_args()
     
     print("=" * 60)
-    print("Clinical Notes Summarizer - Demo")
+    print("Clinical Notes Summarizer - Demo (research only, use synthetic notes)")
     print("=" * 60)
     
-    hf_token = args.hf_token or os.getenv("HF_TOKEN")
-    
+    model_config = get_model_config("default")
+    model_config.model_name = args.model_name or model_config.model_name
     print(f"\nLoading model from: {args.model_path}")
-    summarizer = ClinicalSummarizer(model_path=args.model_path, hf_token=hf_token)
+    summarizer = ClinicalSummarizer(args.model_path, model_config)
     summarizer.load()
     print("Model loaded successfully!")
     

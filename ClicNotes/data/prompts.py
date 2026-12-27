@@ -1,4 +1,6 @@
-"""Prompt templates for LLaMA 3 Instruct fine-tuning."""
+"""Build prompts with the model's own chat template, and make long notes fit."""
+
+from typing import Dict, List, Optional, Tuple
 
 SYSTEM_PROMPT = """You are a medical professional assistant specialized in summarizing clinical documentation. Your task is to create concise, accurate, and structured summaries from clinical notes.
 
@@ -10,75 +12,66 @@ Guidelines:
 - Be concise but complete
 - Never fabricate medical information"""
 
-
-def format_prompt(clinical_note: str, summary: str = None, include_response: bool = True) -> str:
-    """Format clinical note as LLaMA 3 Instruct prompt."""
-    prompt = f"""<|begin_of_text|><|start_header_id|>system<|end_header_id|>
-
-{SYSTEM_PROMPT}<|eot_id|><|start_header_id|>user<|end_header_id|>
-
-Please summarize the following clinical note into a structured summary including the key clinical information:
+USER_TEMPLATE = """Please summarize the following clinical note into a structured summary including the key clinical information:
 
 ### Clinical Note:
-{clinical_note}
+{note}
 
 ### Instructions:
 Create a concise summary with the following sections where applicable:
 1. Chief Complaint
-2. Brief Hospital Course  
+2. Brief Hospital Course
 3. Key Findings/Diagnoses
 4. Discharge Condition
-5. Follow-up Plan<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+5. Follow-up Plan"""
 
-"""
-    
-    if include_response and summary:
-        prompt += f"{summary}<|eot_id|>"
-    
-    return prompt
+SHORTENED = "\n[... part of the note left out ...]\n"
 
 
-def format_prompt_simple(clinical_note: str, summary: str = None) -> str:
-    """Simple prompt format (non-chat style)."""
-    prompt = f"""### Instruction:
-Summarize the following clinical note into a concise, structured summary.
-
-### Clinical Note:
-{clinical_note}
-
-### Summary:
-"""
-    if summary:
-        prompt += summary
-    return prompt
+def _ids(tokenizer, text: str) -> List[int]:
+    return tokenizer(text, add_special_tokens=False)["input_ids"]
 
 
-def format_inference_prompt(clinical_note: str) -> str:
-    """Format prompt for inference (no summary included)."""
-    return format_prompt(clinical_note, summary=None, include_response=False)
+def prompt_ids(tokenizer, note: str) -> List[int]:
+    """The template already writes the start token, so the tokenizer must not add a second one."""
+    text = tokenizer.apply_chat_template(
+        [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": USER_TEMPLATE.format(note=note)}],
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,  # Qwen3 only; other templates ignore it
+    )
+    return _ids(tokenizer, text)
 
 
-EXAMPLE_PROMPTS = {
-    "discharge_summary": {
-        "note": """
-        65-year-old male with history of HTN, DM2, and HLD presenting with 
-        chest pain x 3 hours. Troponin elevated at 2.5. Underwent cardiac 
-        catheterization showing 90% LAD stenosis, s/p DES. Post-procedure 
-        course uncomplicated. Discharge on DAPT, high-intensity statin, 
-        beta-blocker. Follow-up cardiology in 2 weeks.
-        """,
-        "expected_summary": """
-        **Chief Complaint:** Chest pain
-        
-        **Brief Hospital Course:** 65M with HTN, DM2, HLD admitted for 
-        NSTEMI (troponin 2.5). Cardiac catheterization revealed 90% LAD 
-        stenosis, treated with DES placement. Uncomplicated recovery.
-        
-        **Diagnoses:** NSTEMI, single-vessel CAD
-        
-        **Discharge Condition:** Stable
-        
-        **Follow-up:** Cardiology in 2 weeks. Continue DAPT.
-        """,
-    },
-}
+def fit_prompt(tokenizer, note: str, budget: int) -> Tuple[List[int], bool]:
+    """Prompt ids within the budget, and whether the note was shortened.
+
+    Only the note is shortened, never the instructions. The middle goes first, because
+    discharge notes open with the complaint and close with the plan.
+    """
+    ids = prompt_ids(tokenizer, note)
+    if len(ids) <= budget:
+        return ids, False
+    note_ids = _ids(tokenizer, note)
+    keep = len(note_ids) - (len(ids) - budget) - len(_ids(tokenizer, SHORTENED))
+    while keep > 0:
+        head = tokenizer.decode(note_ids[: (keep + 1) // 2], skip_special_tokens=True)
+        tail = tokenizer.decode(note_ids[len(note_ids) - keep // 2:], skip_special_tokens=True)
+        ids = prompt_ids(tokenizer, head + SHORTENED + tail)
+        if len(ids) <= budget:
+            return ids, True
+        keep -= max(1, len(ids) - budget)  # joining can change the count by a token or two
+    raise ValueError(f"The instructions alone do not fit in {budget} tokens. Raise the maximum length.")
+
+
+def encode_pair(tokenizer, note: str, summary: str, max_length: int) -> Optional[Dict]:
+    """Token ids and labels for one training example. Only the summary and the stop token are learned.
+
+    Returns None when the summary itself leaves no room for a note.
+    """
+    answer = _ids(tokenizer, summary.strip()) + [tokenizer.eos_token_id]
+    try:
+        prompt, shortened = fit_prompt(tokenizer, note, max_length - len(answer))
+    except ValueError:
+        return None
+    return {"input_ids": prompt + answer, "labels": [-100] * len(prompt) + answer, "shortened": shortened}

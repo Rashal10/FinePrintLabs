@@ -13,19 +13,27 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+def set_pad_token(tokenizer) -> None:
+    """Padding needs its own token. If it shares one with "stop", hiding padding can hide the stop signal too."""
+    if tokenizer.pad_token is not None and tokenizer.pad_token != tokenizer.eos_token:
+        return
+    vocab = tokenizer.get_vocab()
+    for candidate in ("<|finetune_right_pad_id|>", "<|reserved_special_token_0|>", "<pad>", "<unk>"):
+        if candidate in vocab and candidate != tokenizer.eos_token:
+            tokenizer.pad_token = candidate
+            return
+    raise ValueError("This tokenizer has no spare token for padding. Choose another base model.")
+
+
 def load_tokenizer(model_name: str, token: Optional[str] = None) -> AutoTokenizer:
     logger.info(f"Loading tokenizer: {model_name}")
     
     tokenizer = AutoTokenizer.from_pretrained(
         model_name,
         token=token,
-        trust_remote_code=True,
     )
     
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
-        tokenizer.pad_token_id = tokenizer.eos_token_id
-    
+    set_pad_token(tokenizer)
     tokenizer.padding_side = "right"
     return tokenizer
 
@@ -34,7 +42,7 @@ def load_model_for_training(
     config: Optional[ModelConfig] = None,
     token: Optional[str] = None,
 ) -> Tuple[AutoModelForCausalLM, AutoTokenizer]:
-    """Load LLaMA 3 8B with 4-bit quantization and LoRA adapters."""
+    """Load the base model with 4-bit quantization and LoRA adapters."""
     
     if config is None:
         config = get_model_config("default")
@@ -50,9 +58,8 @@ def load_model_for_training(
         config.model_name,
         quantization_config=bnb_config,
         device_map="auto",
-        trust_remote_code=True,
         token=token,
-        torch_dtype=torch.bfloat16,
+        dtype=bnb_config.bnb_4bit_compute_dtype,
     )
     
     model.gradient_checkpointing_enable()
@@ -91,9 +98,8 @@ def load_model_for_inference(
         config.model_name,
         quantization_config=bnb_config,
         device_map="auto",
-        trust_remote_code=True,
         token=token,
-        torch_dtype=torch.bfloat16,
+        dtype=bnb_config.bnb_4bit_compute_dtype,
     )
     
     logger.info("Loading LoRA adapters...")

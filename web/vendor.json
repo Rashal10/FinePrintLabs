@@ -34,5 +34,21 @@
   "pyodide-LICENSE.txt": [
     "https://raw.githubusercontent.com/pyodide/pyodide/0.29.5/LICENSE",
     "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  ],
+  "sans.woff2": [
+    "https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@6.0.0/files/schibsted-grotesk-latin-wght-normal.woff2",
+    "c3d28e415a65f0111b8450ec71ee2873b772c9f308b434c6238e6c5475399f70"
+  ],
+  "serif.woff2": [
+    "https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@6.0.0/files/source-serif-4-latin-wght-normal.woff2",
+    "6855b4dacb2658e9640dc7f8eff475bcbd1cefa6909ec3a96537161dff2fcfaa"
+  ],
+  "sans-LICENSE.txt": [
+    "https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@6.0.0/LICENSE",
+    "3b4f3063b6ac7c1e403e2c4a5e8ef3a58190ff83ed7b15af66511858699139ce"
+  ],
+  "serif-LICENSE.txt": [
+    "https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@6.0.0/LICENSE",
+    "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9"
   ]
 }

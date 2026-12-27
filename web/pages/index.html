@@ -1,0 +1,97 @@
+<!--{"title": "FactLock: find the catch before you sign", "description": "Open a lease, contract or official letter and see its deadlines, costs and risky clauses in seconds. Free, no account, and your document stays on your device."}-->
+<div id="home">
+  <section class="hero band">
+    <div class="hero-text">
+      <h1>Find the catch before you sign.</h1>
+      <p class="lead">Open a lease, contract or official letter. FactLock shows you the deadlines, the costs and the clauses to watch out for.</p>
+      <div class="start">
+        <button type="button" class="primary big" id="open-file">Open a PDF</button>
+        <button type="button" class="big" id="open-paste">Paste text</button>
+        <input type="file" id="file" accept=".pdf,.txt,.md,application/pdf,text/plain" hidden>
+      </div>
+      <p class="samples">No document nearby? Try a <button type="button" class="link" data-sample="0">gym contract</button>, a <button type="button" class="link" data-sample="1">rent notice</button> or a <span class="keep"><button type="button" class="link" data-sample="2">phone plan</button>.</span></p>
+      <p id="start-note" role="status"></p>
+    </div>
+    <div class="scene" role="img" aria-label="A gym contract with its cancellation deadline, fee and renewal clause highlighted">
+      <div class="page back"></div>
+      <div class="page front">
+        <p class="letterhead">Example Fitness Club</p>
+        <p>The monthly fee is $45.00. <span class="hl cost">A late fee of $15.00</span> applies if payment is more than 5 days late.</p>
+        <p>This agreement <span class="hl catch">renews automatically</span> for another 12 months.</p>
+        <p>To stop the renewal, you must send written notice <span class="hl">at least 60 days before</span> the end of the current term.</p>
+        <p>The joining fee of $99.00 is <span class="hl catch">non-refundable</span>.</p>
+        <p class="signature">Member signature</p>
+      </div>
+      <div class="note n1"><b>Renews by itself</b>You pay for another year unless you cancel.</div>
+      <div class="note n2"><b>Cancel by July 2</b>If your term ends August 31.</div>
+      <svg class="pen" viewBox="0 0 420 90" aria-hidden="true"><path d="M20 74h380v8H36z" fill="#000" opacity=".16"/><path d="M6 47l30-13v26z" fill="#ffe45c"/><path d="M6 47l30 5v8z" fill="#e0b400"/><path d="M34 28l36-10v58L34 66z" fill="#22211c"/><path d="M34 50l36 4v22L34 66z" fill="#0e0d0a"/><rect x="68" y="12" width="250" height="68" rx="7" fill="#ffd92e"/><path d="M68 54h250v19a7 7 0 0 1-7 7H75a7 7 0 0 1-7-7z" fill="#e3b500"/><path d="M76 20h234v7H76z" fill="#fff" opacity=".55"/><rect x="312" y="8" width="100" height="76" rx="9" fill="#22211c"/><path d="M312 54h100v21a9 9 0 0 1-9 9h-82a9 9 0 0 1-9-9z" fill="#0e0d0a"/><path d="M330 2h70a6 6 0 0 1 6 6v8h-82V8a6 6 0 0 1 6-6z" fill="#3a382f"/></svg>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>What you get back</h2>
+    <div class="gets">
+      <article>
+        <div class="shot leaf-row"><div class="leaf"><span>Jul</span><b>2</b><span>2027</span></div><div><strong>Send written notice</strong><p>Friday. Add it to your calendar.</p></div></div>
+        <h3>Deadlines as real dates</h3>
+        <p>“60 days before the end of the term” is hard to act on. Give it the end date and it works out the day.</p>
+      </article>
+      <article>
+        <ul class="shot ticks"><li class="done">Tell them about your new address</li><li>Write to opt out of arbitration</li><li>Pay on the first of the month</li></ul>
+        <h3>A list of what you must do</h3>
+        <p>Your duties, taken from the document word for word. Tick them off, print them or have them read aloud.</p>
+      </article>
+      <article>
+        <div class="shot"><p class="paper-line">We may change the opening hours or fees <span class="hl catch">at any time without notice</span>.</p></div>
+        <h3>The clauses that cost people</h3>
+        <p>Automatic renewals, fees, lost refunds, one-sided changes and giving up your right to go to court.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="band split alt">
+    <article>
+      <h2>New version of your lease?</h2>
+      <p>See exactly which words changed, so a new fee or a shorter notice period can't slip past you.</p>
+      <div class="paper-line big-line">The deposit is returned within <del>14 days</del> <ins>45 days</ins> after the tenant moves out.</div>
+      <a class="button" href="compare.html">Compare two versions</a>
+    </article>
+    <article>
+      <h2>Relying on a summary?</h2>
+      <p>Put it next to the original. Any amount or date that doesn't match is marked in both.</p>
+      <div class="paper-line big-line">Original: pay within <span class="hl">14 days</span><br>Summary: pay within <span class="hl bad">40 days</span></div>
+      <a class="button" href="check.html">Check a summary</a>
+    </article>
+  </section>
+
+  <section class="band private">
+    <h2>Your document never leaves your device.</h2>
+    <div>
+      <p>Many online tools upload your letter to a server. FactLock comes to your browser and reads it there, so nobody else can see it.</p>
+      <p>Test it: open a sample, switch off your internet, then open your own document. It still works.</p>
+      <p><a href="privacy.html">How we handle privacy</a></p>
+    </div>
+  </section>
+
+  <section class="band faq">
+    <h2>Good to know</h2>
+    <div>
+      <details><summary>Is this legal advice?</summary><p>No. It points you to the parts worth reading and does date sums. For anything serious, such as an eviction or a court letter, talk to a lawyer or a free legal aid service.</p></details>
+      <details><summary>Can it miss something?</summary><p>Yes. It looks for wording it knows, so an unusual clause can slip through. Use it to find things faster, then read the document. <a href="accuracy.html">See what we have tested so far</a>.</p></details>
+      <details><summary>Which documents work?</summary><p>English text, PDF files with real text in them, and plain text files up to about 15 pages. Photos and scans don't work yet.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. There is no account, no paid plan and no advertising.</p></details>
+    </div>
+  </section>
+</div>
+
+<div id="desk" hidden></div>
+
+<dialog id="paste" aria-labelledby="paste-title">
+  <form method="dialog">
+    <h2 id="paste-title">Paste your document</h2>
+    <label for="paste-text">Text of the letter or contract</label>
+    <textarea id="paste-text" rows="14" spellcheck="false"></textarea>
+    <p id="paste-note" class="error" role="alert"></p>
+    <div class="row"><button type="submit" class="primary" value="read">Read it</button><button type="submit" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>

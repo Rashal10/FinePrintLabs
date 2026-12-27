@@ -1,0 +1,17 @@
+<!--{"title": "How accurate is FactLock?", "description": "What FactLock catches, what it misses and how it was tested, with every miss listed."}-->
+<section class="tool-head band short">
+  <h1>Strong on numbers. Weaker on “not”.</h1>
+  <p class="lead">We took correct summaries, put in one mistake at a time, and counted how many the summary checker caught.</p>
+</section>
+<section class="band" id="scores"></section>
+<section class="band alt game">
+  <h2>See if you can fool it</h2>
+  <p class="intro">Change the summary so it says something false, then check whether FactLock notices.</p>
+  <form id="game">
+    <div><label for="game-pick">Document</label><select id="game-pick"></select><div id="game-source" class="paper"></div></div>
+    <div><label for="game-text">Summary. Change something here.</label><textarea id="game-text" class="paper" rows="9" spellcheck="false"></textarea></div>
+    <div class="row"><button class="primary">Did it notice?</button><button type="button" id="game-plant">Make a mistake for me</button><button type="button" id="game-reset" class="link">Start over</button></div>
+  </form>
+  <div id="game-result"></div>
+</section>
+<section class="band" id="misses"></section>

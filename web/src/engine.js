@@ -11,9 +11,11 @@ export function start() {
 async function load() {
   const base = new URL("vendor/", import.meta.url).href;
   const { loadPyodide } = await import("./vendor/pyodide.mjs");
+  // The PDF reader is loaded now too, so everything keeps working if the connection drops later.
   const [python, files] = await Promise.all([
     loadPyodide({ indexURL: base }),
     fetch("factlock.zip").then((r) => { if (!r.ok) throw new Error("factlock.zip is missing"); return r.arrayBuffer(); }),
+    loadPdfReader(),
   ]);
   python.unpackArchive(files, "zip");
   return python.runPython("from factlock.api import run; run");
@@ -36,9 +38,13 @@ export async function readFile(file) {
   throw new UserError("Only PDF and plain text files work here. For other files, copy and paste the text.");
 }
 
+async function loadPdfReader() {
+  globalThis.pdfjsWorker ??= await import("./vendor/pdf.worker.min.mjs"); // on the page itself, for the same reason
+  return import("./vendor/pdf.min.mjs");
+}
+
 async function readPdf(file) {
-  const pdfjs = await import("./vendor/pdf.min.mjs");
-  globalThis.pdfjsWorker ??= await import("./vendor/pdf.worker.min.mjs"); // same reason: no separate worker
+  const pdfjs = await loadPdfReader();
   let pdf;
   try {
     pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;

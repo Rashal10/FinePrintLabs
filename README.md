@@ -6,13 +6,14 @@ AI can rewrite a letter in plain words. Almost nothing tells you **whether it qu
 
 Give it an original and a rewrite from any AI or person. It lists which amounts, dates, periods and rules were kept, changed, dropped or invented. It is plain Python with fixed rules and no AI model, so it runs inside a web page and your text never leaves your device.
 
-**The website** ([`web/`](web/)) has five parts:
+**The website** ([`web/`](web/)) is for anyone with a lease, contract or official letter:
 
-- **Check a summary:** both texts side by side, with every difference marked
-- **What must I do?** Duties, deadlines and risky wording in a letter or contract, with dates you can add to your calendar
-- **What changed?** Differences between two versions of a lease or terms
-- **Try to fool it:** a game where you sneak an error past the checker
-- **How accurate is it?** All test results, including every miss
+- **Read a document:** deadlines as calendar dates, clauses to watch out for, and a checklist of duties
+- **Compare versions:** every changed amount, date and rule between two versions
+- **Check a summary:** mistakes marked in both texts
+- **Accuracy:** all test results, including every miss, and a game where you try to fool it
+
+![FactLock home page](web/src/share.png)
 
 **How well it works.** We planted errors in good rewrites of US federal regulations it had not seen:
 

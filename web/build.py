@@ -11,6 +11,7 @@ so the page never has to contact anyone else.
 import hashlib
 import io
 import json
+import re
 import shutil
 import sys
 import urllib.request
@@ -21,6 +22,7 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 CACHE, DIST = WEB / ".cache", WEB / "dist"
+SITE = "https://rashal10.github.io/LanguageSystemsLab/"  # the public address, for links in search results and shares
 
 VENDOR = json.loads((WEB / "vendor.json").read_text(encoding="utf-8"))  # file name -> [address, sha256]
 
@@ -69,6 +71,39 @@ def accuracy() -> dict:
     return {"rounds": rounds}
 
 
+def pages() -> None:
+    """Put every page into the shared layout. The first line of a page is a JSON comment with its title and description."""
+    layout = (WEB / "layout.html").read_text(encoding="utf-8")
+    script = (DIST / "app.js").read_text(encoding="utf-8").replace("./engine.js", "./engine.js?v=" + version("engine.js"))
+    (DIST / "app.js").write_text(script, encoding="utf-8")
+    urls = []
+    for path in sorted((WEB / "pages").glob("*.html")):
+        first, body = path.read_text(encoding="utf-8").split("\n", 1)
+        info = json.loads(first.removeprefix("<!--").removesuffix("-->"))
+        address = SITE + ("" if path.name == "index.html" else path.name)
+        html = layout.replace("{{main}}", body.strip())
+        values = {"title": info["title"], "description": info["description"], "page": path.stem, "address": address, "site": SITE,
+                  "style_version": version("style.css"), "app_version": version("app.js")}
+        for key, value in values.items():
+            html = html.replace("{{%s}}" % key, value)
+        html = html.replace(f'data-nav="{path.name}"', 'aria-current="page"')
+        html = re.sub(r' data-nav="[^"]*"', "", html)
+        if path.name == "404.html":  # shown at any address, so its links must be complete
+            html = re.sub(r'(href|src)="(?!https?:|#)([^"]*)"', rf'\1="{SITE}\2"', html)
+        else:
+            urls.append(address)
+        if "{{" in html:
+            sys.exit(f"{path.name} has an unfilled placeholder")
+        (DIST / path.name).write_text(html, encoding="utf-8")
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                      + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n", encoding="utf-8")
+
+
+def version(name: str) -> str:
+    """Changes when the file does, so returning visitors never mix old and new files."""
+    return hashlib.sha256((DIST / name).read_bytes()).hexdigest()[:10]
+
+
 def main():
     CACHE.mkdir(exist_ok=True)
     with ThreadPoolExecutor(4) as pool:
@@ -80,6 +115,7 @@ def main():
         shutil.copyfile(path, DIST / "vendor" / name)
     (DIST / "factlock.zip").write_bytes(engine_zip())
     (DIST / "accuracy.json").write_text(json.dumps(accuracy(), ensure_ascii=False), encoding="utf-8")
+    pages()
     (DIST / ".nojekyll").touch()
     size = sum(p.stat().st_size for p in DIST.rglob("*") if p.is_file())
     print(f"Built {DIST} ({size / 1e6:.1f} MB)")

@@ -15,10 +15,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "factlock" / "src"))
+sys.path.insert(0, str(ROOT / "factlocker" / "src"))
 
-from factlock.api import MAX_READ  # noqa: E402
-from factlock.insights import deadlines, traps  # noqa: E402
+from factlocker.api import MAX_READ  # noqa: E402
+from factlocker.insights import deadlines, traps  # noqa: E402
 
 # What the lawyers labelled -> what the reader should have pointed at
 LOOKED_FOR = {

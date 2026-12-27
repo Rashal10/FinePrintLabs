@@ -4,7 +4,7 @@ permissions:
   contents: read
 
 jobs:
-  factlock-and-website:
+  factlocker-and-website:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -12,27 +12,23 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install "./factlock[test]"
-      - run: pytest factlock/tests
+      - run: pip install "./factlocker[test]"
+      - run: pytest factlocker/tests
       - run: python web/build.py # also checks the hash of every third-party file
 
-  models:
+  rewriter:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [AmbiGov, ClicNotes]
     defaults:
       run:
-        working-directory: ${{ matrix.project }}
+        working-directory: rewriter
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: ${{ matrix.project }}/requirements.txt
+          cache-dependency-path: rewriter/requirements.txt
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest tests

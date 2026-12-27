@@ -1,4 +1,4 @@
-// Runs the FactLock Python package inside the page.
+// Runs the FactLocker Python package inside the page.
 // It runs on the page itself, not in a worker: a worker would not be covered by this page's connection rules.
 
 let ready;
@@ -14,11 +14,11 @@ async function load() {
   // The PDF reader is loaded now too, so everything keeps working if the connection drops later.
   const [python, files] = await Promise.all([
     loadPyodide({ indexURL: base }),
-    fetch("factlock.zip").then((r) => { if (!r.ok) throw new Error("factlock.zip is missing"); return r.arrayBuffer(); }),
+    fetch("factlocker.zip").then((r) => { if (!r.ok) throw new Error("factlocker.zip is missing"); return r.arrayBuffer(); }),
     loadPdfReader(),
   ]);
   python.unpackArchive(files, "zip");
-  return python.runPython("from factlock.api import run; run");
+  return python.runPython("from factlocker.api import run; run");
 }
 
 export async function ask(action, payload) {

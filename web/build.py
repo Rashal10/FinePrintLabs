@@ -11,6 +11,7 @@ so the page never has to contact anyone else.
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -22,7 +23,8 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 CACHE, DIST = WEB / ".cache", WEB / "dist"
-SITE = "https://rashal10.github.io/LanguageSystemsLab/"  # the public address, for links in search results and shares
+REPO = os.environ.get("GITHUB_REPOSITORY", "Rashal10/FinePrintLabs")  # GitHub fills this in when publishing, so renaming the repo is safe
+SITE = "https://{}.github.io/{}/".format(REPO.split("/")[0].lower(), REPO.split("/")[1])  # the public address, for links in search results and shares
 
 VENDOR = json.loads((WEB / "vendor.json").read_text(encoding="utf-8"))  # file name -> [address, sha256]
 
@@ -42,12 +44,12 @@ def fetch(name: str, url: str, sha256: str) -> Path:
 
 
 def engine_zip() -> bytes:
-    """The FactLock package, with fixed timestamps so the same code gives the same file."""
+    """The FactLocker package, with fixed timestamps so the same code gives the same file."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
-        for path in sorted((ROOT / "factlock" / "src" / "factlock").glob("*.py")):
+        for path in sorted((ROOT / "factlocker" / "src" / "factlocker").glob("*.py")):
             if path.name != "cli.py":
-                z.writestr(zipfile.ZipInfo(f"factlock/{path.name}", (2020, 1, 1, 0, 0, 0)), path.read_bytes())
+                z.writestr(zipfile.ZipInfo(f"factlocker/{path.name}", (2020, 1, 1, 0, 0, 0)), path.read_bytes())
     return buffer.getvalue()
 
 
@@ -82,7 +84,7 @@ def pages() -> None:
         info = json.loads(first.removeprefix("<!--").removesuffix("-->"))
         address = SITE + ("" if path.name == "index.html" else path.name)
         html = layout.replace("{{main}}", body.strip())
-        values = {"title": info["title"], "description": info["description"], "page": path.stem, "address": address, "site": SITE,
+        values = {"title": info["title"], "description": info["description"], "page": path.stem, "address": address, "site": SITE, "repo": REPO,
                   "style_version": version("style.css"), "app_version": version("app.js")}
         for key, value in values.items():
             html = html.replace("{{%s}}" % key, value)
@@ -102,7 +104,7 @@ def pages() -> None:
 def stamp_scripts() -> None:
     """Give our scripts and data one shared version in every address, so a page never mixes old and new files."""
     names = [p.name for p in sorted(DIST.glob("*.js")) if p.name != "sw.js"]
-    data = ["factlock.zip", "examples.json", "accuracy.json"]
+    data = ["factlocker.zip", "examples.json", "accuracy.json"]
     stamp = hashlib.sha256(b"".join((DIST / n).read_bytes() for n in names + data)).hexdigest()[:10]
     for name in names:
         script = (DIST / name).read_text(encoding="utf-8")
@@ -114,7 +116,7 @@ def stamp_scripts() -> None:
 def service_worker() -> None:
     """List what must be saved on the device for the site to open without internet."""
     stamp = re.search(r"\?v=(\w+)", (DIST / "app.js").read_text(encoding="utf-8"))[1]
-    versioned = {"factlock.zip", "examples.json", "accuracy.json"} | {p.name for p in DIST.glob("*.js")} - {"app.js"}
+    versioned = {"factlocker.zip", "examples.json", "accuracy.json"} | {p.name for p in DIST.glob("*.js")} - {"app.js"}
     shell = ["./"]
     for path in sorted(DIST.iterdir()):
         if path.is_dir() or path.name in ("sw.js", "404.html", "index.html", "sitemap.xml", "share.png", "sample-photo.jpg", ".nojekyll"):
@@ -144,7 +146,7 @@ def main():
     (DIST / "vendor").mkdir()
     for name, path in vendor.items():
         shutil.copyfile(path, DIST / "vendor" / name)
-    (DIST / "factlock.zip").write_bytes(engine_zip())
+    (DIST / "factlocker.zip").write_bytes(engine_zip())
     (DIST / "accuracy.json").write_text(json.dumps(accuracy(), ensure_ascii=False), encoding="utf-8")
     pages()
     service_worker()

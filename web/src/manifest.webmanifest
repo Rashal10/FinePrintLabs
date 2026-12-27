@@ -1,6 +1,6 @@
 {
-  "name": "FactLock",
-  "short_name": "FactLock",
+  "name": "FactLocker",
+  "short_name": "FactLocker",
   "description": "See the deadlines, costs and risky clauses in a lease, contract or letter. Your document stays on your device.",
   "start_url": "./",
   "scope": "./",

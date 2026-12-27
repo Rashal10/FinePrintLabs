@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Measure FactLock: how many planted errors it catches, and how often it cries wolf.
+"""Measure FactLocker: how many planted errors it catches, and how often it cries wolf.
 
     python bench/run.py bench/data/dev.jsonl
     python bench/run.py bench/data/test.jsonl --report bench/reports/test.json --rouge
@@ -12,11 +12,11 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "factlock" / "src"))
+sys.path.insert(0, str(ROOT / "factlocker" / "src"))
 
-from factlock import check  # noqa: E402
-from factlock.compare import EXPERIMENTAL  # noqa: E402
-from factlock.mutate import mutate  # noqa: E402
+from factlocker import check  # noqa: E402
+from factlocker.compare import EXPERIMENTAL  # noqa: E402
+from factlocker.mutate import mutate  # noqa: E402
 
 # The launch gates cover the errors that hurt people most.
 GROUPS = {

@@ -1,8 +1,19 @@
-# LanguageSystemsLab
+# FactLocker
 
-AI can rewrite a letter in plain words. Almost nothing tells you **whether it quietly changed a deadline, an amount or a "not"**. This repo is about that problem.
+**Find the catch before you sign.** FactLocker reads leases, contracts and official letters, and checks whether a summary changed the facts. Part of [FinePrintLabs](#the-other-project).
 
-## [FactLock](factlock/): did the rewrite change the facts?
+AI can rewrite a letter in plain words. Almost nothing tells you **whether it quietly changed a deadline, an amount or a "not"**. That is the problem it started from.
+
+## The parts
+
+| Folder | What it is |
+|---|---|
+| [`factlocker/`](factlocker/) | The checker: plain Python, no AI model |
+| [`web/`](web/) | The website, which runs the checker in your browser |
+| [`rewriter/`](rewriter/) | A model that rewrites legal text in plain words (not trained yet) |
+| [`bench/`](bench/) | Accuracy tests, their data and results |
+
+## The checker: did the rewrite change the facts?
 
 Give it an original and a rewrite from any AI or person. It lists which amounts, dates, periods and rules were kept, changed, dropped or invented. It is plain Python with fixed rules and no AI model, so it runs inside a web page and your text never leaves your device.
 
@@ -14,7 +25,7 @@ Give it an original and a rewrite from any AI or person. It lists which amounts,
 - **Check a summary:** mistakes marked in both texts
 - **Accuracy:** all test results, including every miss, and a game where you try to fool it
 
-![FactLock home page](web/src/share.png)
+![FactLocker home page](web/src/share.png)
 
 After the first visit it also works offline and can be installed like an app. Photos are read on the device too.
 
@@ -39,7 +50,7 @@ It also marks too much: where the lawyers marked no such clause, it still pointe
 | A wrong "not" caught | 65% | 59% | 95% | **Failed** |
 | "At least" / "at most" flips caught | 8 of 18 | 10 of 17 | 95% | **Failed** |
 
-Checks on "must", "may" and "not" are therefore labelled experimental in the tool. An AI wrote both the rules and the test rewrites, and no person has checked the pairs yet. [Full results and limits](factlock/README.md).
+Checks on "must", "may" and "not" are therefore labelled experimental in the tool. An AI wrote both the rules and the test rewrites, and no person has checked the pairs yet. [Full results and limits](factlocker/README.md).
 
 This is a beta. It is information, not legal advice.
 
@@ -54,26 +65,25 @@ Then open http://localhost:8000. The first build downloads about 21 MB. No GPU o
 
 ### Publish it
 
-It is hosted free on GitHub Pages and only changes when you start the publish step by hand.
+It is hosted free on GitHub Pages and only changes when you start the publish step by hand. GitHub shows that step only if this branch is the default one.
 
-1. In the repo on GitHub: **Settings > Pages > Source: GitHub Actions** (once).
-2. **Actions > Publish website > Run workflow**, on the `main` branch.
+1. **Settings > General > Default branch:** choose `factlocker` (once).
+2. **Settings > Pages > Source:** choose **GitHub Actions** (once).
+3. **Actions > Publish website > Run workflow**, on the `factlocker` branch.
 
-## The two model projects
+The site's address follows the repository's name, so rename the repository before you publish.
 
-Both are **unfinished**: the training code runs and is tested on tiny models, but neither has been trained at full size, so there are no model results yet.
+## The rewriter
 
-- **[AmbiGov](AmbiGov/)** fine-tunes FLAN-T5 to put legal and government text in plain words, and uses FactLock to measure whether the facts survive.
-- **[ClicNotes](ClicNotes/)** fine-tunes a small model (Qwen3 1.7B) with QLoRA to summarize clinical notes. For research only: never use it for real patients.
-
-They need PyTorch, and a GPU for real training. See each README.
+[`rewriter/`](rewriter/) fine-tunes FLAN-T5 to put legal and government text in plain words, and uses the checker to measure whether the facts survive. It was called AmbiGov before. It is **unfinished**: the training code runs and is tested on a tiny model, but it has not been trained at full size, so there are no results yet. It needs PyTorch, and a GPU for real training.
 
 ## Test
 
 ```bash
-pip install -e "./factlock[test]" && pytest factlock/tests
-cd AmbiGov && pip install -r requirements.txt && python -m pytest tests
-cd ../ClicNotes && pip install -r requirements.txt && python -m pytest tests
+pip install -e "./factlocker[test]" && pytest factlocker/tests
+cd rewriter && pip install -r requirements.txt && python -m pytest tests
 ```
 
-GitHub runs all three on every push.
+## The other project
+
+[TLDRx](../../tree/tldrx), on the `tldrx` branch, summarizes clinical notes. It is research code with its own README.

@@ -211,7 +211,7 @@ async function setUpAccuracy() {
     const clauses = Object.entries(contracts.clauses), extra = clauses.reduce((t, [, c]) => [t[0] + c.marked_without_label, t[1] + c.without_label], [0, 0]), all = clauses.reduce((t, [, c]) => ({ caught: t.caught + c.found, total: t.total + c.present }), { caught: 0, total: 0 });
     box.append(
       h("h2", {}, "Read a document"),
-      h("p", { class: "lead intro" }, `Lawyers marked the important clauses in ${contracts.contracts} real contracts. FactLock found ${all.caught} of the ${all.total} we looked for.`),
+      h("p", { class: "lead intro" }, `Lawyers marked the important clauses in ${contracts.contracts} real contracts. FactLocker found ${all.caught} of the ${all.total} we looked for.`),
       h("div", { class: "bars" }, clauses.map(([name, c]) => bar(CLAUSES[name], { caught: c.found, total: c.present }))),
       h("ul", { class: "facts" }, [
         "These are contracts between businesses. Leases, letters and phone plans may do better or worse, and we haven't measured them.",

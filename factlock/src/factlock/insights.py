@@ -2,6 +2,7 @@
 
 import calendar
 import re
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from typing import Dict, List, Optional
@@ -203,8 +204,15 @@ def compare_versions(old: str, new: str) -> List[Dict]:
         if tag != "equal":
             left += a[i1:i2]
             right += b[j1:j2]
-    pairs = sorted(((SequenceMatcher(None, _flat(x["text"]).split(), _flat(y["text"]).split(), autojunk=False).ratio(), i, j)
-                    for i, x in enumerate(left) for j, y in enumerate(right)), key=lambda p: (-p[0], abs(p[1] - p[2])))
+    words = [[_flat(x["text"]).split() for x in side] for side in (left, right)]
+    bags = [[Counter(w) for w in side] for side in words]
+    pairs = []
+    for i, x in enumerate(words[0]):
+        for j, y in enumerate(words[1]):
+            # Shared words cap the score, and counting them is much cheaper than aligning them.
+            if x and y and 2 * sum((bags[0][i] & bags[1][j]).values()) / (len(x) + len(y)) >= _SAME_SENTENCE:
+                pairs.append((SequenceMatcher(None, x, y, autojunk=False).ratio(), i, j))
+    pairs.sort(key=lambda p: (-p[0], abs(p[1] - p[2])))
     partner, used = {}, set()
     for score, i, j in pairs:
         if score < _SAME_SENTENCE:
@@ -221,7 +229,9 @@ def compare_versions(old: str, new: str) -> List[Dict]:
         if _exact(x["text"]) == _exact(y["text"]):
             continue  # only moved
         report = check(x["text"], y["text"])
-        details = [f.message for f in report.findings if f.status in ("changed", "added", "missing")]
+        details = [f.message.replace("The original", "The old version").replace("the original", "the old version")
+                   .replace("The rewrite", "The new version").replace("the rewrite", "the new version")
+                   for f in report.findings if f.status in ("changed", "added", "missing")]
         out.append({"type": "changed", "old": x, "new": y, "details": details, "matters": bool(details)})
     out += [{"type": "added", "old": None, "new": y, "details": [], "matters": _matters(y["text"])}
             for j, y in enumerate(right) if j not in used]

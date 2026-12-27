@@ -1,43 +1,63 @@
 # LanguageSystemsLab
 
-Independent research exploring **constraint-aware language model fine-tuning** for high-stakes text, where dropping one date, dose or condition can make a fluent summary useless.
+AI can rewrite a letter in plain words. Almost nothing tells you **whether it quietly changed a deadline, an amount or a "not"**. This repo is about that problem.
 
-Both projects are **work in progress**. The code is here to train and experiment with, but there are no reproduced results yet. Each project's README lists what works and what doesn't.
+## [FactLock](factlock/): did the rewrite change the facts?
 
----
+Give it an original and a rewrite from any AI or person. It lists which amounts, dates, periods and rules were kept, changed, dropped or invented. It is plain Python with fixed rules and no AI model, so it runs inside a web page and your text never leaves your device.
 
-## Research Projects
+**The website** ([`web/`](web/)) has five parts:
 
-### [ClicNotes](ClicNotes/) — Clinical Summarization with QLoRA
+- **Check a summary:** both texts side by side, with every difference marked
+- **What must I do?** Duties, deadlines and risky wording in a letter or contract, with dates you can add to your calendar
+- **What changed?** Differences between two versions of a lease or terms
+- **Try to fool it:** a game where you sneak an error past the checker
+- **How accurate is it?** All test results, including every miss
 
-Discharge notes in EHR systems are unstructured and verbose, creating cognitive burden for downstream clinicians. This project fine-tunes LLaMA 3 8B Instruct for structured clinical summarization.
+**How well it works.** We planted errors in good rewrites of US federal regulations it had not seen:
 
-- **QLoRA** — 4-bit NF4 quantization with LoRA adapters, via PEFT and bitsandbytes
-- **TRL SFTTrainer** — supervised fine-tuning with gradient checkpointing, with loss computed only on the summary
-- **Data loaders** — Asclepius (open), MIMIC-III (credentialed) and a small synthetic sample
-- **Evaluation** — ROUGE-1/2/L and METEOR
+| | Test 1 | Test 2 | Our bar | |
+|---|---|---|---|---|
+| Changed amounts, dates, periods and percentages caught | 52 of 52 | 63 of 63 | 95% | Passed |
+| Good rewrites with a false alarm on a value | 9.7% | 7.1% | 10% | Passed |
+| A wrong "not" caught | 65% | 59% | 95% | **Failed** |
+| "At least" / "at most" flips caught | 8 of 18 | 10 of 17 | 95% | **Failed** |
 
-### [AmbiGov](AmbiGov/) — Simplifying Legal and Bureaucratic Text
+Checks on "must", "may" and "not" are therefore labelled experimental in the tool. An AI wrote both the rules and the test rewrites, and no person has checked the pairs yet. [Full results and limits](factlock/README.md).
 
-Text simplification models are usually optimized for fluency, and can drop the elements that matter most: dates that set deadlines, modal verbs that signal obligation, and clauses that create exceptions.
+This is a beta. It is information, not legal advice.
 
-- **Critical element extraction** — pattern matching for dates, legal terms and conditional markers
-- **Section-aware weighting** — loss scaled by section type (deadlines > general text)
-- **Omission penalty** — a score for elements missing from the output. It is reported in the loss but does not influence training yet
-- **T5/BART** — encoder-decoder models from Hugging Face
+### Run the website on your computer
 
----
+```bash
+python web/build.py
+python -m http.server 8000 --directory web/dist
+```
 
-## Methods & Tools
+Then open http://localhost:8000. The first build downloads about 14 MB. No GPU or server is needed, also after publishing.
 
-| Area         | Stack                                             |
-|--------------|---------------------------------------------------|
-| Models       | LLaMA 3 8B Instruct, FLAN-T5 (BART-compatible)    |
-| Fine-tuning  | QLoRA, PEFT, bitsandbytes, TRL (SFTTrainer)       |
-| Evaluation   | ROUGE-1/2/L, METEOR, custom element recall        |
+### Publish it
 
-The two projects need different library versions, so use a separate virtual environment for each.
+It is hosted free on GitHub Pages and only changes when you start the publish step by hand.
 
----
+1. In the repo on GitHub: **Settings > Pages > Source: GitHub Actions** (once).
+2. **Actions > Publish website > Run workflow**, on the `main` branch.
 
-*Developed independently as part of ongoing work in applied NLP for specialized domains.*
+## The two model projects
+
+Both are **unfinished**: the training code runs and is tested on tiny models, but neither has been trained at full size, so there are no model results yet.
+
+- **[AmbiGov](AmbiGov/)** fine-tunes FLAN-T5 to put legal and government text in plain words, and uses FactLock to measure whether the facts survive.
+- **[ClicNotes](ClicNotes/)** fine-tunes a small model (Qwen3 1.7B) with QLoRA to summarize clinical notes. For research only: never use it for real patients.
+
+They need PyTorch, and a GPU for real training. See each README.
+
+## Test
+
+```bash
+pip install -e "./factlock[test]" && pytest factlock/tests
+cd AmbiGov && pip install -r requirements.txt && python -m pytest tests
+cd ../ClicNotes && pip install -r requirements.txt && python -m pytest tests
+```
+
+GitHub runs all three on every push.

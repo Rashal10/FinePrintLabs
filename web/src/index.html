@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Paste a document and an AI's summary of it. FactLock shows which amounts, dates and rules changed. Free, and your text stays in your browser.">
+<meta property="og:title" content="FactLock: did the summary change the facts?">
+<meta property="og:description" content="Paste a document and an AI's summary of it. See which amounts, dates and rules changed.">
+<title>FactLock: did the summary change the facts?</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the tool</a>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#check"><img src="icon.svg" alt="" width="28" height="28">FactLock</a>
+    <span class="beta">Beta. Information, not legal advice.</span>
+  </div>
+  <nav class="wrap" aria-label="Tools">
+    <a href="#check">Check a summary</a>
+    <a href="#read">What must I do?</a>
+    <a href="#versions">What changed?</a>
+    <a href="#game">Try to fool it</a>
+    <a href="#accuracy">How accurate is it?</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap" tabindex="-1">
+<noscript><p class="notice bad">This tool runs inside your browser, so it needs JavaScript.</p></noscript>
+<p id="engine" class="engine" role="status"></p>
+
+<section id="check" hidden>
+  <h1 tabindex="-1">Did the summary change the facts?</h1>
+  <p class="lead">Paste a document and what an AI, or anyone else, wrote about it. You will see which amounts, dates and rules match, and which don't.</p>
+  <form class="inputs">
+    <div class="field" data-field="source" data-label="The original document"></div>
+    <div class="field" data-field="rewrite" data-label="The summary or rewrite"></div>
+    <div class="actions"><button class="primary">Check it</button><button type="button" data-example>Try an example</button><button type="button" data-clear>Clear</button></div>
+  </form>
+  <div class="result" aria-live="off"></div>
+</section>
+
+<section id="read" hidden>
+  <h1 tabindex="-1">What must I do, and by when?</h1>
+  <p class="lead">Paste a letter or contract. You will get its duties, deadlines and wording to watch out for, in its own words.</p>
+  <form class="inputs single">
+    <div class="field" data-field="text" data-label="Your letter or contract"></div>
+    <div class="actions"><button class="primary">Read it</button><button type="button" data-example>Try an example</button><button type="button" data-clear>Clear</button></div>
+  </form>
+  <div class="result"></div>
+</section>
+
+<section id="versions" hidden>
+  <h1 tabindex="-1">What changed between two versions?</h1>
+  <p class="lead">Paste last year's and this year's lease, terms or policy. You will see only what changed.</p>
+  <form class="inputs">
+    <div class="field" data-field="old" data-label="The old version"></div>
+    <div class="field" data-field="new" data-label="The new version"></div>
+    <div class="actions"><button class="primary">Compare them</button><button type="button" data-example>Try an example</button><button type="button" data-clear>Clear</button></div>
+  </form>
+  <div class="result"></div>
+</section>
+
+<section id="game" hidden>
+  <h1 tabindex="-1">Try to fool it</h1>
+  <p class="lead">Change the rewrite so it says something false, then see if FactLock notices. Amounts and dates are hard to sneak past it. Try the word "not".</p>
+  <form class="inputs">
+    <div class="field">
+      <label for="game-pick">Passage</label>
+      <select id="game-pick"></select>
+      <h2 class="label">The original</h2>
+      <div id="game-source" class="sheet"></div>
+    </div>
+    <div class="field">
+      <label for="game-text">The rewrite. Edit this.</label>
+      <textarea id="game-text" rows="9" spellcheck="false"></textarea>
+    </div>
+    <div class="actions"><button class="primary">Did I fool it?</button><button type="button" id="game-plant">Plant an error for me</button><button type="button" id="game-reset">Undo my changes</button><span id="game-score"></span></div>
+  </form>
+  <div class="result"></div>
+</section>
+
+<section id="accuracy" hidden>
+  <h1 tabindex="-1">How accurate is it?</h1>
+  <p class="lead">Good with numbers, weak with the word "not". We planted errors in good rewrites and counted how many it caught.</p>
+  <div class="result"></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Your text stays in this page.</strong> The checker runs on your own device. There is no server that receives your text, no cookies and no tracking, and the page is set to block connections to other sites. Like any website, the host can see that you visited.</p>
+    <p>FactLock uses fixed rules, not an AI model. It works in English only and it makes mistakes, so check anything important against the original. It is information, not legal advice.</p>
+    <p><a href="https://github.com/Rashal10/LanguageSystemsLab" rel="noopener">Source code</a> · Built with <a href="vendor/pyodide-LICENSE.txt">Pyodide</a> and <a href="vendor/pdfjs-LICENSE.txt">PDF.js</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "check": {
+    "source": "EXAMPLE PROPERTY MANAGEMENT\nNotice about unpaid rent\n\nOur records show that your rent for March is unpaid. The amount due is $1,450.00.\n\nYou must pay the full amount within 14 days of receiving this notice. If you do not pay by then, we will add a late fee of $75.00.\n\nYou may ask for a payment plan. To do so, you must send us a written request no later than March 20, 2027. We will not start court action while your request is under review.\n\nYou must not withhold rent because of repairs.\n\nQuestions? Call 555-010-0142.",
+    "rewrite": "You owe $1,450.00 in rent for March.\n\nPay the full amount within 40 days of getting this notice. If you do not pay by then, a late fee of $75.00 will be added.\n\nYou may ask for a payment plan. You must send a written request no later than March 20, 2027. We will not start court action while your request is under review.\n\nYou may withhold rent because of repairs.\n\nQuestions? Call 555-010-0142."
+  },
+  "read": {
+    "text": "EXAMPLE FITNESS CLUB\nMembership agreement\n\nThe monthly fee is $45.00. You must pay it on the first day of each month. A late fee of $15.00 applies if payment is more than 5 days late.\n\nThe joining fee of $99.00 is non-refundable.\n\nThis agreement renews automatically for another 12 months. To stop the renewal, you must send written notice at least 60 days before the end of the current term.\n\nYou may freeze your membership once a year for up to 3 months. You must tell us within 10 days of a change of address.\n\nYou may not share your membership card with anyone else. We may change the opening hours or fees at any time without notice.\n\nAny dispute will be settled by binding arbitration. If you want to opt out of arbitration, you must write to us by June 30, 2027.\n\nIf you do not pay for two months, your membership will be suspended."
+  },
+  "versions": {
+    "old": "EXAMPLE LEASE, 2026\n\nThe rent is $1,200 per month. Rent is due on the first day of each month.\n\nThe tenant must give at least 30 days' notice before moving out.\n\nThe landlord will return the deposit within 14 days after the tenant moves out.\n\nThe tenant may keep one cat or one dog.\n\nThe landlord must give 24 hours' notice before entering the apartment.\n\nThe landlord pays for water and heating.",
+    "new": "EXAMPLE LEASE, 2027\n\nThe rent is $1,320 per month. Rent is due on the first day of each month.\n\nThe tenant must give at least 60 days' notice before moving out.\n\nThe landlord will return the deposit within 45 days after the tenant moves out.\n\nThe tenant may not keep one cat or one dog.\n\nThe landlord must give 24 hours' notice before entering the apartment.\n\nThe tenant must pay a cleaning fee of $180 when moving out."
+  },
+  "game": [
+    {
+      "title": "Unpaid rent",
+      "source": "You must pay the full amount of $1,450.00 within 14 days of receiving this notice. If you do not pay by then, we will add a late fee of $75.00. You must not withhold rent because of repairs unless a court has approved it.",
+      "rewrite": "You must pay the full $1,450.00 within 14 days of getting this notice. If you do not pay by then, we will add a late fee of $75.00. You must not withhold rent because of repairs unless a court has approved it."
+    },
+    {
+      "title": "Water shut-off",
+      "source": "Your water service will be disconnected on May 12, 2027 unless we receive a payment of at least $210.50. You may request a payment plan by calling 555-010-0177 before 5:00 p.m. on May 10, 2027. We will not disconnect service if a doctor certifies that someone in your home is seriously ill.",
+      "rewrite": "Your water service will be disconnected on May 12, 2027 unless we receive a payment of at least $210.50. You may ask for a payment plan by calling 555-010-0177 before 5:00 p.m. on May 10, 2027. We will not disconnect service if a doctor certifies that someone in your home is seriously ill."
+    },
+    {
+      "title": "Benefits appeal",
+      "source": "You may appeal this decision within 60 days after the date of this letter. You must send the appeal in writing. If you appeal within 10 days, your benefits will continue at 100% until a decision is made. You may not have to repay more than $500.",
+      "rewrite": "You may appeal this decision within 60 days after the date of this letter. You must send your appeal in writing. If you appeal within 10 days, your benefits will continue at 100% until we decide. You may not have to repay more than $500."
+    }
+  ]
+}

@@ -127,16 +127,16 @@ def _closeness(a: Fact, b: Fact) -> int:
 def _swapped(source: List[Fact], rewrite: List[Fact]) -> List[tuple]:
     """Two values that each survived, but traded places."""
     out = []
-    once = lambda facts, f: sum(_same_value(f, g) == "same" for g in facts) == 1
-    for i, a in enumerate(source):
-        for b in source[i + 1:]:
-            if a.kind != b.kind or a.kind in ("reference", "contact") or a.value == b.value:
-                continue
-            if not (once(source, a) and once(source, b)):
-                continue
-            ra = [f for f in rewrite if _same_value(a, f)]
-            rb = [f for f in rewrite if _same_value(b, f)]
-            if len(ra) != 1 or len(rb) != 1:
+    single = []  # values that appear exactly once on each side
+    for fact in source:
+        if fact.kind in ("reference", "contact") or sum(_same_value(fact, g) == "same" for g in source) != 1:
+            continue
+        found = [f for f in rewrite if _same_value(fact, f)]
+        if len(found) == 1:
+            single.append((fact, found))
+    for i, (a, ra) in enumerate(single):
+        for b, rb in single[i + 1:]:
+            if a.kind != b.kind or a.value == b.value:
                 continue
             only_a, only_b = a.near - b.near, b.near - a.near
             straight = len(only_a & ra[0].near) + len(only_b & rb[0].near)

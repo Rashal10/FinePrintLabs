@@ -1,6 +1,6 @@
 // node checks/score.js [--save]   Plants one mistake at a time in summaries of new made-up notes and counts how many are caught.
 import { writeFileSync } from "node:fs";
-import { check, wordScore } from "../web/check.js";
+import { check, wordScore } from "../web/src/check.js";
 import { NOTES } from "./new-notes.js";
 
 const missed = [], alarms = [], scores = [];

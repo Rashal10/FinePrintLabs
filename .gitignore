@@ -21,4 +21,9 @@ wandb/
 /data/**/*.csv.gz
 
 # Local editor and preview settings
-/.claude/
+/.[!g]*/
+
+# Website build and downloaded medicine data
+web/.cache/
+web/dist/
+tools/.cache/

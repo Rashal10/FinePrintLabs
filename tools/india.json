@@ -1,0 +1,116 @@
+{
+ "ESIC": {
+  "link": "https://routtarakhand.esic.gov.in/attachments/newseventfile/29744c09a83e9f3964c6433b6e447f95.pdf",
+  "name": "Employees' State Insurance Corporation medicine list",
+  "brands": {
+   "Ecosprin": "aspirin",
+   "Zyloric": "allopurinol",
+   "Tryptomer": "amitriptyline",
+   "Amitor": "amitriptyline",
+   "Amlokind": "amlodipine",
+   "Stamlo": "amlodipine",
+   "Amdep": "amlodipine",
+   "Numlo": "amlodipine",
+   "Mox": "amoxicillin",
+   "Amoxil": "amoxicillin",
+   "Aten": "atenolol",
+   "Tonact": "atorvastatin",
+   "Aztor": "atorvastatin",
+   "Storvas": "atorvastatin",
+   "Avas": "atorvastatin",
+   "Atorin": "atorvastatin",
+   "Aziwok": "azithromycin",
+   "Azibact": "azithromycin",
+   "Cetzine": "cetirizine",
+   "Lariago": "chloroquine",
+   "Piriton": "chlorpheniramine",
+   "Calcirol": "cholecalciferol",
+   "Uprise D3": "cholecalciferol",
+   "Cifran": "ciprofloxacin",
+   "Ciplox": "ciprofloxacin",
+   "Surfaz": "clotrimazole",
+   "Voveran": "diclofenac",
+   "Domstal": "domperidone",
+   "Vomistop": "domperidone",
+   "Nariz": "flunarizine",
+   "Folvite": "folic acid",
+   "Soframycin": "framycetin",
+   "Lasix": "furosemide",
+   "Aquazide": "hydrochlorothiazide",
+   "Buscopan": "butylscopolamine",
+   "Brufen": "ibuprofen",
+   "Ibugesic": "ibuprofen",
+   "Isordil": "isosorbide dinitrate",
+   "Sorbitrate": "isosorbide dinitrate",
+   "Thyrox": "levothyroxine",
+   "Eltroxin": "levothyroxine",
+   "Thyronorm": "levothyroxine",
+   "Mebex": "mebendazole",
+   "Glyciphage": "metformin",
+   "Glycomet": "metformin",
+   "Glyciphage SR": "metformin",
+   "Glycomet SR": "metformin",
+   "Flagyl": "metronidazole",
+   "Metrogyl": "metronidazole",
+   "Furadantin": "nitrofurantoin",
+   "Martifur": "nitrofurantoin",
+   "Crocin": "acetaminophen",
+   "Calpol": "acetaminophen",
+   "Dolo": "acetaminophen",
+   "Dolo 650": "acetaminophen",
+   "Paracip": "acetaminophen",
+   "Pyrigesic": "acetaminophen",
+   "Febrex": "acetaminophen",
+   "Epsolin": "phenytoin",
+   "Eptoin": "phenytoin",
+   "Wysolone": "prednisolone",
+   "Omnacortil": "prednisolone",
+   "Cardace": "ramipril",
+   "Hopace": "ramipril",
+   "Ramipres": "ramipril",
+   "Rantac": "ranitidine",
+   "Asthalin": "albuterol",
+   "Silvirin": "silver sulfadiazine",
+   "Encorate": "valproate",
+   "Epilex": "valproate",
+   "Valparin": "valproate",
+   "Torvate": "valproate",
+   "Encorate Chrono": "valproate",
+   "Aldactone": "spironolactone",
+   "Albucid": "sulfacetamide",
+   "Otrivin": "xylometazoline",
+   "Septran": "sulfamethoxazole + trimethoprim",
+   "Bryl": "glimepiride"
+  }
+ },
+ "Alkem": {
+  "link": "https://www.alkemlabs.com/pdf/adverse/PAN.pdf",
+  "name": "Alkem prescribing information",
+  "brands": {
+   "Pan": "pantoprazole",
+   "Pan 40": "pantoprazole"
+  }
+ },
+ "Glenmark": {
+  "link": "https://glenmarkpharma.com/gpl_pdfs/investors/reports_presentations/GPL_Annual_Report_2324a.pdf",
+  "name": "Glenmark annual report 2023-24",
+  "brands": {
+   "Telma": "telmisartan"
+  }
+ },
+ "Dr. Reddy's": {
+  "link": "https://drreddys.com/india/portfolio/therapy-areas",
+  "name": "Dr. Reddy's India therapy areas",
+  "brands": {
+   "Omez": "omeprazole"
+  }
+ },
+ "Torrent": {
+  "link": "https://torrentpharma.com/pi/MM/products",
+  "name": "Torrent prescribing information",
+  "brands": {
+   "Nikoran": "nicorandil",
+   "Nexpro": "esomeprazole"
+  }
+ }
+}

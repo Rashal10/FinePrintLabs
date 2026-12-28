@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { check, wordScore } from "../web/check.js";
-import { PATIENTS, spoiled } from "../web/patients.js";
+import { check, wordScore } from "../web/src/check.js";
+import { PATIENTS, spoiled } from "./patients.js";
 
 const kinds = (note, summary) => check(note, summary).issues.map((i) => i.kind);
 

@@ -1,0 +1,27 @@
+{
+ "source": "Phansalkar and others, 2012. High-priority drug-drug interactions for use in electronic health records.",
+ "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3422823/",
+ "note": "Pairs an expert panel said should never be given together. Copied from table 2. Pair 21 (heart rhythm medicines) points to an outside list, so only our 'qt' group is used for it, and Indian or withdrawn medicines are not added.",
+ "sets": {
+  "maoi": "tranylcypromine phenelzine isocarboxazid procarbazine selegiline",
+  "cyp3a": "indinavir saquinavir tipranavir ritonavir nelfinavir atazanavir fosamprenavir darunavir lopinavir clarithromycin erythromycin telithromycin amiodarone verapamil diltiazem ketoconazole itraconazole fluconazole voriconazole nefazodone",
+  "cyp3aergot": "indinavir saquinavir tipranavir ritonavir nelfinavir atazanavir fosamprenavir darunavir lopinavir clarithromycin erythromycin telithromycin ketoconazole itraconazole voriconazole",
+  "protease": "ritonavir atazanavir darunavir fosamprenavir indinavir lopinavir nelfinavir saquinavir tipranavir"
+ },
+ "pairs": [
+  ["dexmethylphenidate dextroamphetamine methylphenidate lisdexamfetamine methamphetamine phendimetrazine pseudoephedrine amphetamine benzphetamine diethylpropion phentermine atomoxetine", "@maoi"],
+  ["atazanavir", "omeprazole lansoprazole pantoprazole rabeprazole esomeprazole dexlansoprazole"],
+  ["febuxostat", "azathioprine mercaptopurine"],
+  ["fluoxetine paroxetine citalopram escitalopram sertraline fluvoxamine duloxetine nefazodone desvenlafaxine milnacipran venlafaxine", "@maoi"],
+  ["irinotecan", "@cyp3a aprepitant cimetidine"],
+  ["meperidine methadone tapentadol fentanyl tramadol dextromethorphan", "@maoi"],
+  ["amitriptyline nortriptyline imipramine desipramine doxepin clomipramine protriptyline trimipramine amoxapine", "@maoi"],
+  ["ramelteon", "fluvoxamine amiodarone ticlopidine ciprofloxacin"],
+  ["bosentan rifapentine carbamazepine rifabutin rifampin", "@protease"],
+  ["simvastatin lovastatin", "@cyp3a"],
+  ["ergotamine methylergonovine dihydroergotamine", "@cyp3aergot"],
+  ["tizanidine", "ciprofloxacin fluvoxamine mexiletine propafenone zileuton amiodarone ticlopidine"],
+  ["tranylcypromine", "procarbazine"],
+  ["sumatriptan zolmitriptan rizatriptan", "tranylcypromine phenelzine isocarboxazid"]
+ ]
+}

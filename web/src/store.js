@@ -50,7 +50,7 @@ export const person = () => get(settings().person) ?? people()[0] ?? null;
 export const meds = (who = person()?.id) => list("med", who).sort((a, b) => a.name.localeCompare(b.name));
 export const active = (who) => meds(who).filter((m) => !m.stoppedOn);
 
-export async function removePerson(id) { return save([], [...all.values()].filter((t) => t.person === id || t.id === id).map((t) => t.id)); }
+export async function removePerson(id) { return save([], [...all.values()].filter((t) => t.type !== "settings" && (t.person === id || t.id === id)).map((t) => t.id)); }
 export async function wipe() {
   await queue;
   db.close();

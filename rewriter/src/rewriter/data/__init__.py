@@ -1,2 +1,2 @@
 from .dataset import SimplificationDataset
-from .preprocessing import preprocess_document, split_into_sections
+from .preprocessing import split_into_sections

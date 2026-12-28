@@ -17,12 +17,6 @@ class Section:
     end_idx: int
 
 
-def normalize_whitespace(text: str) -> str:
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    return text.strip()
-
-
 def _spans(text: str, breaks: List[int]) -> List[Tuple[int, int]]:
     edges = sorted({0, len(text), *breaks})
     out = []
@@ -68,8 +62,3 @@ def split_to_fit(text: str, fits: Callable[[str], bool]) -> List[Tuple[str, bool
         if current:
             out.append((current, True))
     return out
-
-
-def preprocess_document(text: str) -> Tuple[str, List[Section]]:
-    text = normalize_whitespace(text)
-    return text, split_into_sections(text)

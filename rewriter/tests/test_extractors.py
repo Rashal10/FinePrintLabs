@@ -3,7 +3,7 @@ import json
 import pytest
 
 from rewriter.data.dataset import SimplificationDataset
-from rewriter.data.preprocessing import preprocess_document, split_into_sections, split_to_fit
+from rewriter.data.preprocessing import split_into_sections, split_to_fit
 from rewriter.extractors import SectionParser
 
 
@@ -25,7 +25,7 @@ def test_section_types_use_whole_words(text, expected):
     "One line only.",
 ])
 def test_sections_match_the_document_exactly(text):
-    text, sections = preprocess_document(text)
+    sections = split_into_sections(text)
     for s in sections:
         assert text[s.start_idx:s.end_idx] == s.text
     assert "".join("".join(s.text for s in sections).split()) == "".join(text.split())  # nothing lost

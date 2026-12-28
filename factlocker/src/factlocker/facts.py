@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
-from .words import NUMBER_WORDS, WORD_NUMBER, content_stems, parse_number
+from .words import WORD_NUMBER, content_stems, parse_number
 
 
 @dataclass

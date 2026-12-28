@@ -1,6 +1,6 @@
 // The result of reading one document.
 import { ask } from "./engine.js";
-import { $, $$, h, icon, chars, plural, paint, point, bring, quoted, calm, utc, show, isoDate, today, setLeaf, smoothly, retitle } from "./dom.js";
+import { $, $$, h, icon, plural, paint, point, bring, quoted, calm, utc, show, isoDate, today, setLeaf, smoothly, retitle } from "./dom.js";
 import { replies, openReply } from "./reply.js";
 
 const TRAP_ICONS = {

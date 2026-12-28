@@ -19,7 +19,6 @@
   --grey: light-dark(#e6e2d5, #3d3a2f);
   --red: light-dark(#ab2310, #ffa693);
   --green: light-dark(#17653a, #93dcab);
-  --stamp: light-dark(#c42f17, #ff8d74);
   --glide: cubic-bezier(.3, 0, .1, 1);
   --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -222,10 +221,8 @@ dialog::backdrop { opacity: 0; transition: opacity .28s, overlay .28s allow-disc
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 6vw, 6rem); }
 .split article { display: grid; grid-template-rows: auto auto 1fr auto; gap: 1rem; justify-items: start; }
 .split p { max-width: 32rem; }
-.big-line { font-size: clamp(1.2rem, 1rem + .8vw, 1.5rem); background: #fffefa; color: #24221b; padding: 1.5rem 1.7rem; width: 100%; box-shadow: 0 6px 18px #5a49001f; align-self: stretch; }
 del { text-decoration-color: #ab2310; text-decoration-thickness: 2px; background: var(--rose); padding-inline: .15em; }
 ins { text-decoration: none; font-weight: 650; background: var(--mint); padding-inline: .15em; }
-.big-line del { background: #ffcfc2; } .big-line ins { background: #cfeed6; }
 .private { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; background: light-dark(#1f3fd1, #1a2a72); color: #fff; }
 .private h2 { font-size: clamp(2rem, 1.3rem + 2.7vw, 3.3rem); line-height: 1.05; }
 .private div { display: grid; gap: 1rem; font-size: 1.12rem; }

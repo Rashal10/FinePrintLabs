@@ -25,9 +25,11 @@ CACHE, DIST = WEB / ".cache", WEB / "dist"
 HOST = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")  # Vercel fills in the public address
 SITE = f"https://{HOST}/" if HOST else "http://localhost:8001/"
 VENDOR = json.loads((WEB / "vendor.json").read_text(encoding="utf-8"))  # file name -> [address, sha256]
-CSP = ("default-src 'none'; "
-       "script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; "
-       "font-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'")
+CSP = (
+    "default-src 'none'; "
+    "script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; "
+    "font-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"
+)
 NOT_SAVED = {"sw.js", "404.html", "index.html", "share.png"}
 
 
@@ -67,7 +69,10 @@ def needed(*start: Path) -> list[Path]:
         path = todo.pop().resolve()
         if path not in found:
             found.append(path)
-            todo += [path.parent / name for name in re.findall(r'from "(\.[^"?]+)', path.read_text(encoding="utf-8"))]
+            todo += [
+                path.parent / name
+                for name in re.findall(r'from "(\.[^"?]+)', path.read_text(encoding="utf-8"))
+            ]
     return sorted(found)
 
 
@@ -75,15 +80,21 @@ def stamp() -> str:
     """Give scripts, styles and data one shared version in every address, so a page never mixes old and new files."""
     version = hashlib.sha256(b"".join(p.read_bytes() for p in ours())).hexdigest()[:10]
     for path in DIST.rglob("*.js"):
-        if path.name == "sw.js" or "vendor" in path.parts:
+        if path.name == "sw.js" or "vendor" in path.relative_to(DIST).parts:
             continue
         text = path.read_text(encoding="utf-8")
         text = re.sub(r'(["`])(\.{1,2}/[\w/${}-]+\.js)\1', rf"\1\2?v={version}\1", text)
         text = re.sub(r'"(data/\w+\.json)"', rf'"\1?v={version}"', text)
         path.write_text(text, encoding="utf-8")
-    values = {"csp": CSP, "site": SITE} | {name: f"{name}?v={version}" for name in ("style.css", "home.css", "early.js", "app.js", "home.js")}
-    core = [p.relative_to(DIST.resolve()).as_posix() for p in needed(DIST / "app.js", DIST / "views" / "today.js")]
-    values["preload"] = "\n".join(f'<link rel="modulepreload" href="{name}?v={version}">' for name in core if name != "app.js")
+    values = {"csp": CSP, "site": SITE} | {
+        name: f"{name}?v={version}" for name in ("style.css", "home.css", "early.js", "app.js", "home.js")
+    }
+    core = [
+        p.relative_to(DIST.resolve()).as_posix() for p in needed(DIST / "app.js", DIST / "views" / "today.js")
+    ]
+    values["preload"] = "\n".join(
+        f'<link rel="modulepreload" href="{name}?v={version}">' for name in core if name != "app.js"
+    )
     for path in DIST.glob("*.html"):
         html = re.sub(r"{{([\w.]+)}}", lambda m: values[m[1]], path.read_text(encoding="utf-8"))
         path.write_text(html, encoding="utf-8")
@@ -99,9 +110,14 @@ def service_worker(version: str) -> None:
             shell.append(name + (f"?v={version}" if path.suffix in (".js", ".css", ".json") else ""))
     reader = sorted("vendor/" + name for name in VENDOR if not name.endswith(".txt"))
     script = (DIST / "sw.js").read_text(encoding="utf-8")
-    for key, value in {"version": version, "reader_version": hashlib.sha256(json.dumps(VENDOR, sort_keys=True).encode()).hexdigest()[:10],
-                       "shell": json.dumps(shell), "reader": json.dumps(reader)}.items():
-        script = script.replace("{{%s}}" % key, value)
+    values = {
+        "__VERSION__": version,
+        "__READER_VERSION__": hashlib.sha256(json.dumps(VENDOR, sort_keys=True).encode()).hexdigest()[:10],
+        "__SHELL__": json.dumps(shell),
+        "__READER__": json.dumps(reader),
+    }
+    for key, value in values.items():
+        script = script.replace(key, value)
     (DIST / "sw.js").write_text(script, encoding="utf-8")
 
 

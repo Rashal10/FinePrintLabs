@@ -1,7 +1,7 @@
 """Model configuration for QLoRA fine-tuning."""
 
 from dataclasses import dataclass, replace
-from typing import List, Optional
+from typing import List
 
 
 @dataclass
@@ -35,27 +35,7 @@ class ModelConfig:
                 "q_proj", "k_proj", "v_proj", "o_proj",
                 "gate_proj", "up_proj", "down_proj",
             ]
-    
-    def get_bnb_config_dict(self) -> dict:
-        import torch
-        compute_dtype = getattr(torch, self.bnb_4bit_compute_dtype)
-        return {
-            "load_in_4bit": self.load_in_4bit,
-            "bnb_4bit_quant_type": self.bnb_4bit_quant_type,
-            "bnb_4bit_compute_dtype": compute_dtype,
-            "bnb_4bit_use_double_quant": self.bnb_4bit_use_double_quant,
-        }
-    
-    def get_lora_config_dict(self) -> dict:
-        return {
-            "r": self.lora_r,
-            "lora_alpha": self.lora_alpha,
-            "lora_dropout": self.lora_dropout,
-            "target_modules": self.target_modules,
-            "task_type": self.task_type,
-            "bias": self.bias,
-        }
-    
+
 
 MODEL_CONFIGS = {
     "default": ModelConfig(),

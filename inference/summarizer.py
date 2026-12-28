@@ -2,7 +2,7 @@
 
 import logging
 import os
-from typing import List, Optional
+from typing import Optional
 
 import torch
 
@@ -55,6 +55,3 @@ class ClinicalSummarizer:
                 eos_token_id=self.tokenizer.eos_token_id,
             )
         return self.tokenizer.decode(output[0][len(ids):], skip_special_tokens=True).strip()
-
-    def summarize_batch(self, notes: List[str], **kwargs) -> List[str]:
-        return [self.summarize(note, **kwargs) for note in notes]

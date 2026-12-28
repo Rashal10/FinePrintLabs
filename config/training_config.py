@@ -1,6 +1,6 @@
 """Training configuration for clinical notes summarizer."""
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from typing import Optional
 
 

@@ -1,7 +1,6 @@
 """QLoRA model loading for training and inference."""
 
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import prepare_model_for_kbit_training, get_peft_model, PeftModel
 import logging
 from typing import Tuple, Optional
@@ -111,15 +110,3 @@ def load_model_for_inference(
     
     model.eval()
     return model, tokenizer
-
-
-def get_model_memory_footprint(model) -> dict:
-    """Get GPU memory usage stats."""
-    if torch.cuda.is_available():
-        torch.cuda.synchronize()
-        return {
-            "allocated_gb": round(torch.cuda.memory_allocated() / 1024**3, 2),
-            "reserved_gb": round(torch.cuda.memory_reserved() / 1024**3, 2),
-            "max_allocated_gb": round(torch.cuda.max_memory_allocated() / 1024**3, 2),
-        }
-    return {"message": "CUDA not available"}

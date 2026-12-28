@@ -54,3 +54,6 @@ export const showTime = (time) => { const d = new Date(); d.setHours(+time.slice
 export const count = (n) => ({ 0.25: "¼", 0.5: "½", 1.5: "1½", 2.5: "2½" })[n] ?? String(+n.toFixed?.(2) ?? n);
 export const many = (n, one, more = one + "s") => `${n} ${n === 1 ? one : more}`;
 export const face = (p, big) => h("i", { class: "face" + (big ? " big" : ""), "data-colour": p.colour, "aria-hidden": "true" }, (p.name.trim()[0] ?? "?").toUpperCase());
+
+/** A name with a very long word in it, like hydrochlorothiazide, is set narrower so it fits. */
+export const longWord = (name) => (/[^\s-]{13,}/.test(name) ? "long" : null);

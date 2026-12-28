@@ -39,7 +39,7 @@
 .week-pack .press:focus-visible { outline-color: #10201a; outline-offset: -2px; }
 
 /* shorthand, read out word by word */
-.code { display: grid; gap: clamp(2.6rem, 6vw, 5rem); }
+.code { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.6rem, 6vw, 5rem); }
 .gloss { display: flex; flex-wrap: wrap; gap: 2rem clamp(1rem, 2.9vw, 3.4rem); margin: 0; min-height: 9rem; align-content: start; }
 .gloss > div { display: grid; grid-template-columns: auto; gap: .5rem; align-content: start; }
 .gloss dt { color: inherit; font-size: clamp(2.3rem, 5.2vw, 5.4rem); line-height: 1; font-weight: 500; white-space: nowrap; }
@@ -59,7 +59,7 @@
 .ledger .none::before { content: ""; display: block; width: 2.2em; height: .13em; margin-top: .46em; background: #10201a47; }
 
 /* two pills that stop short of each other */
-.clash { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; }
+.clash { overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; }
 .meet { position: relative; height: clamp(24rem, 48vw, 44rem); margin-left: calc(var(--side) * -1); }
 .meet .pill { position: absolute; height: auto; }
 .meet .a { width: 104%; left: -34%; top: -16%; rotate: -34deg; }
@@ -99,14 +99,14 @@
 
 @media (max-width: 860px) {
   .say, .under, .clash { grid-template-columns: minmax(0, 1fr); }
-  .meet { height: 78vw; }
-  .meet .a { width: 78%; left: -20%; } .meet .b { width: 58%; right: 4%; bottom: -6%; }
+  .meet { height: 78vw; } .meet .a { top: 0; }
+  .meet .a { width: 78%; left: -20%; } .meet .b { width: 58%; right: 4%; bottom: 0; }
 }
 @media (max-width: 620px) {
-  .home h1 { font-size: min(18vw, 12svh); line-height: .84; } .home h1 br { display: inline; } .swap { display: none; }
+  .home h1 { font-size: min(17.6vw, 12svh); line-height: .9; } .home h1 br { display: inline; } .swap { display: none; }
   .home h2 { font-size: 15.4vw; }
   .home .open { gap: 1.2rem; } .say .main { width: 100%; }
-  .gloss { gap: 1.6rem 1.4rem; min-height: 19rem; } .gloss dt { font-size: 2.6rem; }
+  .gloss { gap: 1.6rem 1.4rem; min-height: 19rem; } .gloss dt { font-size: min(2.6rem, 11.4vw); }
   .ledger thead tr, .ledger tbody tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; } .ledger tbody tr { border-top: 2px solid; padding: .9rem 0 1.3rem; }
   .ledger th { padding-right: 0; font-size: 1rem; } .ledger th:last-child { position: absolute; clip-path: inset(50%); } .ledger td { width: auto; border: 0; padding: 0; } .ledger td:last-child { grid-column: 1 / -1; padding-top: .7rem; }
   /* the capsule stands up */

@@ -1,5 +1,5 @@
 import * as store from "../store.js";
-import { fullDay, h, icon, many, svg } from "../dom.js";
+import { fullDay, h, icon, longWord, many, svg } from "../dom.js";
 import { arrive, still, toast } from "../motion.js";
 import { names, spoken } from "../names.js";
 import { leafletDate, leaflets, linkTo, safety } from "../safety.js";
@@ -37,14 +37,14 @@ export default async function () {
   return { title: "Safety check", node: box };
 }
 
-/** Every medicine on one ring, with a thread between the ones that may clash. */
+/** The medicines that may clash, one under the other, with a thread between each pair. */
 function threads(meds, clashes, doubles, first) {
-  const links = [...clashes.map((c, i) => [c.a, c.b, c.level, "c-" + i]), ...doubles.map((d) => [d.a, d.b, 3, null])];
-  if (meds.length < 2 || meds.length > 16 || !links.length) return null;
-  const W = 640, H = 340, spot = new Map(meds.map((m, i) => { const t = (i / meds.length) * Math.PI * 2 - (meds.length === 2 ? Math.PI : Math.PI / 2); return [m.id, [W / 2 + Math.cos(t) * 236, H / 2 + Math.sin(t) * 122]]; }));
-  const lines = links.map(([a, b, level]) => { const [x1, y1] = spot.get(a.id), [x2, y2] = spot.get(b.id); return svg("path", { d: `M${x1} ${y1}Q${W / 2 + (x1 + x2 - W) * 0.12} ${H / 2 + (y1 + y2 - H) * 0.12} ${x2} ${y2}`, pathLength: 1, class: "thread level-" + level }); });
-  const touched = new Set(links.flatMap(([a, b]) => [a.id, b.id]));
-  const pic = h("div", { class: "ring" + (meds.length < 4 ? " few" : ""), role: "img", "aria-label": links.map(([a, b]) => `${a.name} and ${b.name}`).join("; ") }, svg("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none" }, ...lines), meds.map((m) => { const [x, y] = spot.get(m.id); return h("span", { class: "knot" + (touched.has(m.id) ? " touched" : ""), vars: { "--x": x / W, "--y": y / H } }, pill(m.look, { size: 44 }), h("b", {}, m.name)); }));
-  if (first && !still()) lines.forEach((l, i) => l.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 700, delay: 250 + i * 140, easing: "cubic-bezier(.77, 0, .175, 1)", fill: "backwards" }));
+  const links = [...clashes.map((c) => [c.a, c.b, c.level]), ...doubles.map((d) => [d.a, d.b, 3])], linked = new Set(links.flatMap(([a, b]) => [a.id, b.id]));
+  const rows = meds.filter((m) => linked.has(m.id));
+  if (rows.length < 2 || rows.length > 16) return null;
+  const at = (m) => rows.findIndex((r) => r.id === m.id) + 0.5;
+  const lines = links.map(([a, b, level]) => { const [y1, y2] = [at(a), at(b)].sort((x, y) => x - y), out = 100 - 118 * Math.min(1, 0.45 + (0.55 * (y2 - y1)) / rows.length); return svg("path", { d: `M100 ${y1}C${out} ${y1} ${out} ${y2} 100 ${y2}`, class: "thread level-" + level }); });
+  const pic = h("div", { class: "ring", role: "img", "aria-label": links.map(([a, b]) => `${a.name} and ${b.name}`).join("; ") }, svg("svg", { viewBox: `0 0 100 ${rows.length}`, preserveAspectRatio: "none" }, ...lines), rows.map((m) => h("span", { class: "knot" }, pill(m.look, { size: 44 }), h("b", { class: longWord(m.name) }, m.name))));
+  if (first && !still()) pic.firstChild.animate([{ clipPath: "inset(-4px 0 100% 0)" }, { clipPath: "inset(-4px 0 -4px 0)" }], { duration: 800, delay: 250, easing: "cubic-bezier(.77, 0, .175, 1)", fill: "backwards" }); // the threads run down the list
   return pic;
 }

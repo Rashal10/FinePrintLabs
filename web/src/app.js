@@ -4,7 +4,7 @@ import { arrive, sheet, toast, turn } from "./motion.js";
 import { names, setCountry } from "./names.js";
 import { leaflets } from "./safety.js";
 
-const VIEWS = { today: "today", meds: "meds", med: "med", add: "add", edit: "add", paper: "paper", check: "check", card: "card", more: "more", ask: "ask", visits: "visits", diary: "diary", doctor: "doctor", summary: "summary", people: "people", backup: "backup", settings: "settings", remind: "remind", about: "about", start: "start", get: "get", sample: "sample" };
+const VIEWS = { today: "today", meds: "meds", med: "med", add: "add", edit: "add", paper: "paper", check: "check", card: "card", more: "more", ask: "ask", visits: "visits", diary: "diary", doctor: "doctor", summary: "summary", people: "people", backup: "backup", settings: "settings", remind: "remind", about: "about", start: "start", get: "get" };
 const TABS = [["today", "Today", "today"], ["meds", "Medicines", "meds"], ["check", "Check", "check"], ["card", "Card", "card"], ["more", "More", "more"]];
 const PARENT = { med: "meds", add: "meds", edit: "meds", paper: "meds", ask: "more", visits: "more", diary: "more", doctor: "more", summary: "more", people: "more", backup: "more", settings: "more", remind: "more", about: "more" };
 const depth = (name) => (TABS.some(([t]) => t === name) ? 0 : 1);
@@ -20,7 +20,7 @@ const parts = () => location.hash.replace(/^#\/?/, "").split("/").map((p) => { t
 async function show() {
   let [name, ...rest] = parts(), mine = ++turnNo;
   if (!VIEWS[name]) name = "today";
-  if (!store.settings().country && !["start", "get", "about", "sample"].includes(name)) { sessionStorage.setItem("next", location.hash); return go("start", { replace: true }); }
+  if (!store.settings().country && !["start", "get", "about"].includes(name)) { sessionStorage.setItem("next", location.hash); return go("start", { replace: true }); }
   const before = now.name, key = [name, ...rest].join("/");
   const kind = before === null ? null : seen.at(-2) === key ? "back" : depth(name) > depth(before) ? "deeper" : depth(name) < depth(before) ? "back" : depth(name) === 0 ? "tab" : "deeper";
   if (seen.at(-2) === key) seen.pop(); else if (seen.at(-1) !== key) seen.push(key);
@@ -57,7 +57,7 @@ async function draw(name, rest) {
 const FILES = Object.fromEntries(Object.values(VIEWS).map((v) => [v, `./views/${v}.js`]));
 
 function bars(name, page) {
-  const tab = PARENT[name] ?? name, bare = ["start", "get", "sample"].includes(name);
+  const tab = PARENT[name] ?? name, bare = ["start", "get"].includes(name);
   document.body.classList.toggle("bare", bare);
   if (!nav.firstChild) {
     nav.append(h("a", { class: "logo", href: "./?home" }, h("img", { src: "icon.svg", width: 30, height: 30, alt: "" }), "TLDRx"), h("div", { class: "tabs" }, h("i", { class: "marker", "aria-hidden": "true" }), TABS.map(([id, label, i]) => h("a", { href: "#/" + id, "data-tab": id }, icon(i), h("span", {}, label)))));

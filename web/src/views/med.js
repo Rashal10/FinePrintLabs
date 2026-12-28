@@ -1,5 +1,5 @@
 import * as store from "../store.js";
-import { count, fullDay, h, icon, shortDay } from "../dom.js";
+import { count, fullDay, h, icon, longWord, shortDay } from "../dom.js";
 import { confirm, sheet, toast } from "../motion.js";
 import { often, today } from "../schedule.js";
 import { spoken } from "../names.js";
@@ -18,7 +18,7 @@ export default async function ({ rest, go, back }) {
 
   const fact = (i, a, b) => h("li", {}, icon(i), h("span", {}, h("b", {}, a), b && h("small", {}, b)));
   const past = [...(med.past ?? [])].reverse(), changes = past.map((v, i) => { const next = past[i - 1] ?? med; return h("li", {}, h("b", {}, shortDay(after(v.until))), h("span", {}, diff(v, next))); });
-  const node = h("article", { class: "page narrow med" }, h("header", { class: "med-top" }, h("span", { class: "med-pill", "data-pill": med.id }, pill(med.look, { size: 104 })), h("div", {}, h("h1", {}, med.name), h("p", {}, [med.strength, med.ingredients.map(spoken).join(" + ").toLowerCase() !== med.name.toLowerCase() && med.ingredients.map(spoken).join(" + ")].filter(Boolean).join(" · ")))),
+  const node = h("article", { class: "page narrow med" }, h("header", { class: "med-top" + (longWord(med.name) ? " long" : "") }, h("span", { class: "med-pill", "data-pill": med.id }, pill(med.look, { size: 104 })), h("div", {}, h("h1", {}, med.name), h("p", {}, [med.strength, med.ingredients.map(spoken).join(" + ").toLowerCase() !== med.name.toLowerCase() && med.ingredients.map(spoken).join(" + ")].filter(Boolean).join(" · ")))),
     med.stoppedOn && h("p", { class: "note" }, `Stopped on ${fullDay(med.stoppedOn)}.`),
     h("ul", { class: "facts" }, fact("bell", often(med.plan), med.plan && med.plan.kind !== "prn" ? timesLine(med.plan) : null), med.plan && fact("meds", amount(med, med.plan.times[0].n), "each time"), med.plan?.food && fact("food", FOOD[med.plan.food]), med.plan?.until && fact("calendar", `Until ${fullDay(med.plan.until)}`), med.left != null && fact("box", `${count(med.left)} left`, "in the pack")),
     med.note && h("p", { class: "note" }, med.note),

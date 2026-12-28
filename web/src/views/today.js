@@ -1,5 +1,5 @@
 import * as store from "../store.js";
-import { count, dayLetter, h, icon, longDay, many, shortDay, showTime } from "../dom.js";
+import { count, dayLetter, h, icon, longDay, longWord, many, shortDay, showTime } from "../dom.js";
 import { EASE, arrive, fly, roll, sheet, still, toast } from "../motion.js";
 import { SLOTS, addDays, clock, dosesOn, minutes, runsOut, slotOf, today } from "../schedule.js";
 import { mark, prnDoses, stateOf, takeNow } from "../doses.js";
@@ -11,7 +11,7 @@ export default async function ({ rest, go }) {
   let day = /^\d{4}-\d\d-\d\d$/.test(rest[0] ?? "") ? rest[0] : today(), follow = !rest[0], drawn = "";
   const who = store.person(), heaven = sky();
   const title = h("h1", {}), small = h("p", { class: "when" }), tally = h("b", { class: "tally" }), of = h("span", {}), tray = h("div", { class: "tray" }), week = h("div", { class: "week", role: "group", "aria-label": "Days" }), body = h("div", { class: "day" });
-  const hero = h("section", { class: "hero" }, heaven.box, h("div", { class: "hero-in" }, small, title, h("div", { class: "progress" }, h("p", { class: "tally-line", "aria-live": "polite" }, tally, of), tray)), week);
+  const hero = h("section", { class: "hero" }, heaven.box, h("div", { class: "hero-in" }, small, h("div", { class: "head" }, title, heaven.orb), h("div", { class: "progress" }, h("p", { class: "tally-line", "aria-live": "polite" }, tally, of), tray)), week);
   const node = h("div", { class: "today" }, hero, body);
   const pockets = new Map(); // dose id → its pocket
 
@@ -20,6 +20,7 @@ export default async function ({ rest, go }) {
   function head() {
     const now = today(), offset = day === now ? 0 : day < now ? -1 : 1;
     title.textContent = day === now ? "Today" : day === addDays(now, 1) ? "Tomorrow" : day === addDays(now, -1) ? "Yesterday" : longDay(day).split(",")[0].split(" ")[0];
+    title.className = title.textContent.length > 6 ? "long" : "";
     small.textContent = longDay(day);
     const m = offset === 0 ? minutes(clock()) : offset < 0 ? 21 * 60 : 7 * 60;
     hero.dataset.phase = heaven.set(m);
@@ -42,7 +43,7 @@ export default async function ({ rest, go }) {
     const foil = h("span", { class: "foil", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")), dome = h("span", { class: "dome" }, h("span", { class: "hole", "aria-hidden": "true" }), foil, h("span", { class: "inside" }, thing));
     const status = h("span", { class: "status" });
     const button = h("button", { type: "button", class: "press", disabled: future, onclick: () => toggle(dose) }, dome);
-    const box = h("li", { class: "pocket", "data-key": dose.id }, button, h("button", { type: "button", class: "label", onclick: () => details(dose) }, h("b", {}, version.name), h("span", {}, [version.strength, amount(med, dose.n)].filter(Boolean).join(" · ")), status));
+    const box = h("li", { class: "pocket", "data-key": dose.id }, button, h("button", { type: "button", class: "label", onclick: () => details(dose) }, h("b", { class: longWord(version.name) }, version.name), h("span", {}, [version.strength, amount(med, dose.n)].filter(Boolean).join(" · ")), status));
     const set = () => {
       const s = stateOf(dose.id), late = !s && day === today() && minutes(clock()) - minutes(dose.time) > 60, saved = store.get(dose.id);
       box.dataset.state = s ?? (late ? "late" : "due");
@@ -112,7 +113,7 @@ export default async function ({ rest, go }) {
     if (!list.length || day !== today()) return null;
     return h("section", { class: "plain" }, h("h2", {}, "When needed"), h("ul", { class: "list" }, list.map((m) => {
       const taken = prnDoses(m), last = taken[0], recent = taken.filter((d) => Date.now() - Date.parse(d.at) < 864e5).length;
-      return h("li", { class: "line" }, pill(m.look, { size: 40 }), h("a", { href: "#/med/" + m.id }, h("b", {}, m.name), h("small", {}, last ? `Last taken ${ago(last.at)}${recent > 1 ? `, ${recent} times in 24 hours` : ""}${m.plan.gap ? `. The paper says every ${m.plan.gap} hours at most` : ""}` : [m.strength, m.plan.gap && `every ${m.plan.gap} hours at most`].filter(Boolean).join(" · ") || "Not taken yet")), h("button", { type: "button", class: "quiet", onclick: () => { const undo = takeNow(m, m.plan.times[0]?.n ?? 1); toast(`${m.name} taken`, undo); } }, "Take one"));
+      return h("li", { class: "line wrap" }, pill(m.look, { size: 40 }), h("a", { href: "#/med/" + m.id }, h("b", { class: longWord(m.name) }, m.name), h("small", {}, last ? `Last taken ${ago(last.at)}${recent > 1 ? `, ${recent} times in 24 hours` : ""}${m.plan.gap ? `. The paper says every ${m.plan.gap} hours at most` : ""}` : [m.strength, m.plan.gap && `every ${m.plan.gap} hours at most`].filter(Boolean).join(" · ") || "Not taken yet")), h("button", { type: "button", class: "quiet", onclick: () => { const undo = takeNow(m, m.plan.times[0]?.n ?? 1); toast(`${m.name} taken`, undo); } }, "Take one"));
     })));
   }
   function notes() {

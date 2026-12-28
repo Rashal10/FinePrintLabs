@@ -25,4 +25,4 @@ wandb/
 /.vercel/
 
 # Local editor and preview settings
-/.claude/
+/.[!g]*/

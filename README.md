@@ -43,18 +43,6 @@ Then open http://localhost:8001. With Node 22 or newer, `npm test` runs the test
 
 This product uses publicly available data from the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product.
 
-## The model
-
-The other folders hold code to train a small open model (Qwen3 1.7B) to write plain summaries of medical notes. The website doesn't use it, and it **isn't trained yet**.
-
-```bash
-pip install -r requirements.txt
-python scripts/train.py --use_sample_data    # two made-up notes, repeated
-python -m pytest tests
-```
-
-Real training needs an NVIDIA GPU.
-
 ---
 
 Also from [FinePrintLabs](https://github.com/Rashal10/FinePrintLabs): [FactLocker](https://factlocker.vercel.app), which finds the catch in a contract before you sign.

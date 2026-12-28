@@ -1,24 +1,11 @@
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
-build/
-.pytest_cache/
 .venv/
 venv/
 
-# Secrets (commit .env.example instead)
+# Secrets
 .env
-
-# Generated models and results
-checkpoints/
-outputs/
-results/
-wandb/
-
-# Datasets. MIMIC-III is credentialed and must never be committed.
-/data/**/*.csv
-/data/**/*.csv.gz
 
 # Local editor and preview settings
 /.[!g]*/

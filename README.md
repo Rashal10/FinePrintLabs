@@ -12,11 +12,11 @@ Find the catch before you sign. Open a lease, contract or letter and see its dea
 
 ## [TLDRx](https://tldrx-sigma.vercel.app)
 
-One wrong word can change a dose. Hold an X-ray over a medical summary and see what the doctor's note really says. It's a demo with made-up patients, not for real medical use.
+Know what to take, what changed, and what to ask. TLDRx reads the papers you're sent home with and turns them into a medicine list you can follow. Your list stays on your device.
 
 **[Open the website](https://tldrx-sigma.vercel.app)** · [Code](https://github.com/Rashal10/FinePrintLabs/tree/tldrx)
 
-[![TLDRx home page](https://raw.githubusercontent.com/Rashal10/FinePrintLabs/tldrx/web/share.png)](https://tldrx-sigma.vercel.app)
+[![TLDRx home page](https://raw.githubusercontent.com/Rashal10/FinePrintLabs/tldrx/web/src/share.png)](https://tldrx-sigma.vercel.app)
 
 ---
 

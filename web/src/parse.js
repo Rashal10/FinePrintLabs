@@ -57,7 +57,7 @@ function unread(text, often, strength) {
   return (t.match(/[a-z]+/gi) ?? []).filter((w) => !PLAIN.has(w.toLowerCase()) && !SALTS.test(w) && !DAYS.some(([d]) => w.toLowerCase().startsWith(d)));
 }
 const SALTS = /^(?:succinate|tartrate|hydrochloride|hcl|maleate|besylate|mesylate|fumarate|phosphate|sul(?:f|ph)ate|acetate|citrate|calcium|sodium|potassium|magnesium|medoxomil|bisulfate|carbonate|chloride|bromide|nitrate|trihydrate|monohydrate|propionate|furoate|disodium|elemental)$/i;
-const FOOD = [[/\b(?:before|half an hour before|30 min(?:ute)?s? before) (?:food|meals?|eating|breakfast|lunch|dinner)\b|\bempty stomach\b|\bac\b|\ba\.c\.?/i, "before"], [/\bafter (?:food|meals?|eating|breakfast|lunch|dinner)\b|\bpc\b|\bp\.c\.?/i, "after"], [/\bwith (?:food|meals?|milk|breakfast|lunch|dinner)\b/i, "with"]];
+const FOOD = [[/\b(?:before|half an hour before|30 min(?:ute)?s? before) (?:food|meals?|eating|breakfast|lunch|dinner)\b|\bempty stomach\b|\bac\b|\ba\.c\.?/i, "before"], [/\bafter (?:food|meals?|eating|breakfast|lunch|dinner)\b|\bpc\b|\bp\.c\.?/i, "after"], [/(?:\bwith|(?<![a-z])c[\u0304\u0305]?) (?:food|meals?|milk|breakfast|lunch|dinner)\b/i, "with"]];
 const LASTS = new RegExp(`(?:\\bfor|[x×]|\\bfor the next)\\s*${NUM}\\s*(?:more )?(days?|d|weeks?|wks?|months?|/7|/52|/12)(?![a-z])|\\b${NUM}[- ](day|week) course\\b`, "i");
 const LENGTH = (u) => (/^w|52/.test(u) ? 7 : /^m|12/.test(u) ? 30 : 1);
 

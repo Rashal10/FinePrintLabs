@@ -10,7 +10,7 @@ export default async function () {
   const box = h("div", { class: "med-list" }), old = h("div", {}), title = h("h1", {});
   const card = (m) => {
     const out = runsOut(m, today(), m.left, (id) => stateOf(id) === "taken");
-    return h("a", { class: "med-card", href: "#/med/" + m.id, "data-key": m.id }, h("span", { class: "med-pill", "data-pill": m.id }, pill(m.look, { size: 56 })), h("span", { class: "med-text" }, h("b", {}, m.name), h("span", {}, m.stoppedOn ? `Stopped ${shortDay(m.stoppedOn)}` : summaryLine(m)), !m.stoppedOn && h("small", {}, m.left != null ? `${timesLine(m.plan)} · ${count(m.left)} left${out ? `, until ${shortDay(out)}` : ""}` : timesLine(m.plan))), icon("next"));
+    return h("a", { class: "med-card", href: "#/med/" + m.id, "data-key": m.id }, h("span", { class: "med-pill", "data-pill": m.id }, pill(m.look, { size: 56 })), h("span", { class: "med-text" }, h("b", {}, m.name), h("span", {}, m.stoppedOn ? `Stopped ${shortDay(m.stoppedOn)}` : summaryLine(m)), !m.stoppedOn && (m.left != null || m.plan?.kind !== "prn") && h("small", {}, m.left != null ? `${timesLine(m.plan)} · ${count(m.left)} left${out ? `, until ${shortDay(out)}` : ""}` : timesLine(m.plan))), icon("next"));
   };
   const draw = () => {
     const all = store.meds(), now = all.filter((m) => !m.stoppedOn), gone = all.filter((m) => m.stoppedOn);

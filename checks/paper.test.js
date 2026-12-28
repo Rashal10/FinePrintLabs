@@ -42,6 +42,7 @@ test("a line under 'STOP: X' is never taken as stopped, it asks", () => {
   assert.deepEqual(list("STOP ECOSPRIN\nMetformin 500 mg twice daily").at(-1), ["metformin", "now", null]);
   assert.deepEqual(list("Home medications: metformin 500 mg daily\nApixaban 5 mg twice daily").at(-1), ["apixaban", "now", "before"]);
 });
+test("a c with a line over it means with", () => { for (const t of ["Metformin 1000 mg BID c\u0304 meals", "Metformin 1000 mg BID with meals"]) assert.equal(one(t).food, "with"); });
 test("what changed: all five kinds", () => {
   setCountry("US");
   const rows = compare([med("metformin", "500 mg", 2), med("lisinopril", "10 mg", 1), med("aspirin", "81 mg", 1), med("Tylenol", "500 mg", 1)], [med("metformin", "1000 mg", 2), med("apixaban", "5 mg", 2), med("aspirin", "81 mg", 1, { status: "stopped" }), med("acetaminophen", "0.5 g", 1)]);

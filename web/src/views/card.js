@@ -34,8 +34,7 @@ export default async function () {
     const allergies = who.allergies.map((a) => a.name).join(", ") || (who.noAllergies ? "None known" : "Not filled in");
     const front = h("div", { class: "side front" }, h("header", {}, h("b", {}, "Emergency card"), icon("card")), h("h2", {}, who.name === "Me" ? "Add your name" : who.name), h("dl", {}, line("Allergies", allergies, "alert"), who.blood && line("Blood group", who.blood), who.born && line("Born", fullDay(who.born)), who.conditions.length > 0 && line("Conditions", who.conditions.join(", "))), who.contacts[0] && h("p", { class: "call" }, icon("phone"), h("span", {}, `${who.contacts[0].name}${who.contacts[0].who ? `, ${who.contacts[0].who}` : ""}`, h("br"), h("b", {}, who.contacts[0].phone))));
     const back_ = h("div", { class: "side back" }, h("header", {}, h("b", {}, "Medicines"), h("small", {}, fullDay(today()))), meds.length ? h("ul", {}, meds.map((m) => h("li", {}, h("b", {}, m.name), ` ${[m.strength, often(m.plan).toLowerCase()].filter(Boolean).join(", ")}`, inside(m) && h("small", {}, inside(m).slice(2, -1))))) : h("p", {}, "No medicines saved."));
-    const sheen = h("i", { class: "sheen", "aria-hidden": "true" }), card = h("div", { class: "id-card" + (flipped ? " flipped" : "") }, front, back_), holder = h("div", { class: "card-stage" }, card);
-    front.append(sheen.cloneNode()); back_.append(sheen);
+    const card = h("div", { class: "id-card" + (flipped ? " flipped" : "") }, front, back_), holder = h("div", { class: "card-stage" }, card);
     const set = () => { front.inert = flipped; back_.inert = !flipped; turn.lastChild.textContent = flipped ? "Show the front" : "Show the medicines"; };
     const turn = h("button", { class: "main", type: "button", onclick: () => { flipped = !flipped; card.classList.add("turning"); card.classList.toggle("flipped", flipped); setTimeout(() => card.classList.remove("turning"), 760); set(); } }, icon("undo"), "");
     // The card leans a little towards the finger or mouse and the light moves with it.
@@ -61,8 +60,8 @@ const tile = (i, text, onclick) => h("button", { class: "tile", type: "button", 
 
 /** A picture sized for a phone's lock screen, with room for the clock at the top. */
 async function lockScreen(who, meds, text) {
-  const W = 1170, H = 2532, canvas = Object.assign(document.createElement("canvas"), { width: W, height: H }), c = canvas.getContext("2d"), font = (size, w = 700) => (c.font = `${w} ${size}px Next, system-ui, sans-serif`);
-  await document.fonts.load("700 40px Next");
+  const W = 1170, H = 2532, canvas = Object.assign(document.createElement("canvas"), { width: W, height: H }), c = canvas.getContext("2d"), font = (size, w = 700) => (c.font = `${w} ${size}px Anek, system-ui, sans-serif`);
+  await document.fonts.load("700 40px Anek");
   c.fillStyle = "#07463e"; c.fillRect(0, 0, W, H);
   c.fillStyle = "#fcfefd"; c.beginPath(); c.roundRect(70, 780, W - 140, 1330, 60); c.fill();
   let y = 830;
@@ -75,7 +74,7 @@ async function lockScreen(who, meds, text) {
     lines.slice(0, most).forEach((l, i) => c.fillText(i === most - 1 && lines.length > most ? l + " …" : l, 140, (y += size * 1.22)));
     return lines.length <= most;
   };
-  write("EMERGENCY CARD", 40, "#0a5f53", 800);
+  write("EMERGENCY CARD", 40, "#00694a", 800);
   write(who.name, 84, "#08211d", 800, 1); y += 34;
   write("ALLERGIES", 36, "#b3340c", 800);
   let whole = write(who.allergies.map((a) => a.name).join(", ") || (who.noAllergies ? "None known" : "Not filled in"), 56, "#08211d", 700, 3); y += 26;

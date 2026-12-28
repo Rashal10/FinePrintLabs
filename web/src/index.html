@@ -12,14 +12,14 @@
 <meta property="og:description" content="Turn a hospital paper into a checked medicine list and a daily plan. Free and private.">
 <meta property="og:url" content="{{site}}">
 <meta property="og:image" content="{{site}}share.png">
-<meta property="og:image:alt" content="A day of medicines laid out as a blister pack under a morning sky">
+<meta property="og:image:alt" content="Know what to take, what changed, and what to ask, above a strip of seven pills">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a5f53">
+<meta name="theme-color" content="#35c784">
 <link rel="canonical" href="{{site}}">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preload" href="fonts/next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
 <script src="{{early.js}}"></script>
 <link rel="stylesheet" href="{{style.css}}">
 <link rel="stylesheet" href="{{home.css}}">
@@ -28,58 +28,73 @@
 <body class="home">
 <a class="skip" href="#main">Skip to the page</a>
 <main id="main">
-<section class="open" id="open">
-  <header class="home-top"><a class="logo" href="./?home"><img src="icon.svg" width="34" height="34" alt="">TLDRx</a><span class="beta">Beta</span><a class="quiet small" href="app.html">Open the app</a></header>
-  <div class="open-in">
-    <div class="say">
-      <h1>Know what to take, what changed, and what to ask.</h1>
-      <div class="row"><a class="main big" href="app.html">Add your first medicine</a><a class="quiet big" href="app.html#/sample">Try a sample person</a></div>
-      <p>Free. No account. Your list stays on your device.</p>
-    </div>
-    <div class="toy" id="toy" role="group" aria-label="A blister pack to play with"></div>
+<section class="open">
+  <header class="home-top"><a class="logo" href="./?home"><img src="icon.svg" width="38" height="38" alt="">TLDRx</a><span class="beta">Beta</span><a class="top-link" href="app.html">Open the app</a></header>
+  <h1><span>Know what <br>to take,</span> <span>what changed,<i class="swap" aria-hidden="true"><b>500</b><b>1,000 mg</b></i></span> <span>and what <br>to ask.</span></h1>
+  <div class="say">
+    <p>TLDRx turns the papers you’re sent home with into a medicine list you can follow. It’s free, there’s no account, and your list stays on your device.</p>
+    <div class="row"><a class="main big" href="app.html">Add your first medicine</a><a class="text-link" href="app.html#/sample">Look around with a made-up person</a></div>
+  </div>
+  <div class="week-pack" id="week" role="group" aria-label="A week of pills to press"></div>
+</section>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">It reads the doctor’s shorthand.</h2>
+  <dl class="gloss" id="gloss" aria-live="polite">
+    <div><dt>Metformin</dt><dd>the medicine</dd></div><div><dt>↑</dt><dd>goes up</dd></div><div><dt>1000 mg</dt><dd>the strength</dd></div><div><dt>BID</dt><dd>morning and night</dd></div><div><dt>c̄ meals</dt><dd>with food</dd></div>
+  </dl>
+  <div class="under">
+    <div class="row" id="lines" role="group" aria-label="Other lines to read"></div>
+    <p>Take a photo of the paper, or open the PDF. Every line waits for your tick before it’s saved, and TLDRx asks when it can’t read a word.</p>
   </div>
 </section>
 
-<section class="story" aria-labelledby="story-title">
-  <div class="stage">
-    <h2 id="story-title">From this paper to your day.</h2>
-    <div class="desk" aria-hidden="true">
-      <div class="scrap"><b>Discharge medications</b><span>Apixaban 5 mg PO BID</span><span>Furosemide 40 mg PO QAM</span><span>Metformin ↑ 1000 mg BID c̄ meals</span><span>Atorvastatin 40 mg PO QHS</span></div>
-      <div class="packs" id="packs"></div>
-    </div>
-    <p>Photograph it or paste it. You check every line before it’s saved.</p>
-  </div>
-</section>
-
-<section class="diffs" aria-labelledby="diff-title">
-  <div class="words"><h2 id="diff-title">See what the hospital changed.</h2><p>If a medicine is missing from the new paper, that doesn’t mean stop. TLDRx turns it into a question for your doctor.</p></div>
-  <ul class="cards">
-    <li><small>Changed</small><b>Metformin</b><span><s>500 mg</s> <strong>1,000 mg</strong></span></li>
-    <li><small>New</small><b>Apixaban</b><span>5 mg, twice a day</span></li>
-    <li class="gone"><small>Stopped</small><b><i>Aspirin</i></b><span>The paper says to stop</span></li>
-    <li class="ask-card"><small>Not mentioned</small><b>Lisinopril</b><span>“Should I still take it?”</span></li>
-  </ul>
+<section class="ledger" aria-labelledby="ledger-title">
+  <h2 id="ledger-title">The new list doesn’t match the old one.</h2>
+  <table>
+    <thead><tr><th scope="col">Your list at home</th><th scope="col">The hospital’s paper</th><th scope="col">What TLDRx tells you</th></tr></thead>
+    <tbody>
+      <tr><td>Metformin <s><span>500 mg</span></s></td><td>Metformin <span>1,000 mg</span></td><td><b>Changed.</b> The dose doubled.</td></tr>
+      <tr><td class="none"><span class="sr">Nothing</span></td><td>Apixaban 5 mg</td><td><b>New.</b> Twice a day.</td></tr>
+      <tr><td><s>Aspirin 81 mg</s></td><td>Stop aspirin</td><td><b>Stopped.</b> The paper says so.</td></tr>
+      <tr><td>Lisinopril 10 mg</td><td class="none"><span class="sr">Nothing</span></td><td><b>Not mentioned.</b> “Should I still take it?” goes on your list for the doctor.</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section class="clash" aria-labelledby="clash-title">
-  <div class="words"><h2 id="clash-title">Two medicines that shouldn’t meet.</h2><p>TLDRx looks for doubled ingredients, your allergies and risky pairs, and shows you the sentence from the official leaflet.</p></div>
   <div class="meet" id="meet" aria-hidden="true"></div>
+  <div class="words">
+    <h2 id="clash-title">Some pairs shouldn’t meet.</h2>
+    <blockquote><p>“Avoid concomitant use of clopidogrel with omeprazole or esomeprazole.”</p><cite><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7" rel="noopener">US leaflet for clopidogrel</a>, 15 December 2026</cite></blockquote>
+    <p>Every warning about a pair comes with the leaflet’s own sentence, its date and a link. TLDRx also looks for the same ingredient twice, and for anything you’re allergic to.</p>
+  </div>
 </section>
 
-<section class="rest" aria-labelledby="rest-title">
-  <h2 id="rest-title">And the rest of it.</h2>
-  <ul>
-    <li><b>Reminders</b> in your phone’s own calendar</li>
-    <li><b>Emergency card</b> for your wallet or lock screen</li>
-    <li><b>Doctor’s page</b> with your list, changes and questions</li>
-    <li><b>Family</b> lists for everyone you look after</li>
-    <li><b>US and Indian names</b>, from Tylenol to Dolo</li>
-    <li><b>Works offline</b> once it’s open</li>
-  </ul>
-  <div class="limits"><p><b>What it can’t do.</b> TLDRx never tells you to start, stop or change a medicine. It’s a beta that a pharmacist hasn’t reviewed yet, so your doctor and pharmacist have the last word.</p></div>
+<section class="also" aria-labelledby="also-title">
+  <h2 id="also-title">Also in the pack</h2>
+  <p>Reminders in your phone’s own <a href="app.html#/remind">calendar</a>. An <a href="app.html#/card">emergency card</a> for your wallet or lock screen. One page to <a href="app.html#/doctor">hand the doctor</a>. A <a href="app.html#/diary">diary</a> for blood pressure, sugar and pain. A list for <a href="app.html#/people">everyone you look after</a>. Names from the US and India, from Tylenol to Dolo. And it all works with no internet.</p>
+</section>
+
+<section class="limits" aria-labelledby="limits-title">
+  <h2 id="limits-title">Possible side effects</h2>
+  <dl>
+    <div><dt>It asks a lot.</dt><dd>In our last test it read 22 of 43 medicines by itself, asked about 20 and missed one. The papers were made up, and real ones are messier.</dd></div>
+    <div><dt>It can quote the wrong sentence.</dt><dd>We read 100 of its leaflet warnings by hand, and 7 didn’t fit.</dd></div>
+    <div><dt>No pharmacist has checked it yet.</dt><dd>That’s why it says Beta at the top.</dd></div>
+    <div><dt>It won’t decide for you.</dt><dd>TLDRx never tells you to start, stop or change a medicine. That’s for your doctor and pharmacist.</dd></div>
+  </dl>
   <a class="main big" href="app.html">Add your first medicine</a>
 </section>
 </main>
-<footer class="foot"><a class="logo" href="./?home"><img src="icon.svg" width="30" height="30" alt="">TLDRx</a><a href="app.html#/about">Sources and limits</a><a href="https://github.com/Rashal10/FinePrintLabs/tree/tldrx" rel="noopener">GitHub</a></footer>
+
+<footer class="foot" id="foot">
+  <canvas aria-hidden="true"></canvas>
+  <div class="capsule">
+    <button class="half one" type="button" aria-label="TLDRx. Open the capsule" aria-expanded="false"><span>TLDRx</span></button>
+    <div class="half two"><a class="github" href="https://github.com/Rashal10/FinePrintLabs/tree/tldrx" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></div>
+  </div>
+  <nav class="shelf" aria-label="More"><a href="app.html#/about">Sources and limits</a><a href="https://factlocker.vercel.app" rel="noopener">FactLocker</a></nav>
+</footer>
 </body>
 </html>

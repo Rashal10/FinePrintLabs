@@ -39,7 +39,7 @@ export default async function ({ rest, go }) {
   // ---------- one pocket of the pack ----------
   function pocket(dose) {
     const { med, version } = dose, future = day > today(), thing = pill(med.look, { size: 58 });
-    const foil = h("span", { class: "foil", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")), dome = h("span", { class: "dome" }, h("span", { class: "hole", "aria-hidden": "true" }), foil, h("span", { class: "inside" }, thing), h("span", { class: "gloss", "aria-hidden": "true" }));
+    const foil = h("span", { class: "foil", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")), dome = h("span", { class: "dome" }, h("span", { class: "hole", "aria-hidden": "true" }), foil, h("span", { class: "inside" }, thing));
     const status = h("span", { class: "status" });
     const button = h("button", { type: "button", class: "press", disabled: future, onclick: () => toggle(dose) }, dome);
     const box = h("li", { class: "pocket", "data-key": dose.id }, button, h("button", { type: "button", class: "label", onclick: () => details(dose) }, h("b", {}, version.name), h("span", {}, [version.strength, amount(med, dose.n)].filter(Boolean).join(" · ")), status));

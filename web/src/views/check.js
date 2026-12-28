@@ -27,7 +27,7 @@ export default async function () {
       small.length > 0 && h("details", { class: "fold", open: !total }, h("summary", {}, `Also mentioned (${small.length})`), h("p", { class: "hint" }, "The leaflets name these pairs without a strong warning."), small.map((c, i) => clash(c, big.length + i))),
       unchecked.length > 0 && h("section", { class: "unchecked" }, h("h2", {}, "Not checked"), h("p", {}, "We have no official leaflet for these, so ask your pharmacist about them."), h("ul", { class: "list" }, unchecked.map(({ med, missing }) => h("li", { class: "line" }, pill(med.look, { size: 36 }), h("a", { href: "#/med/" + med.id }, h("b", {}, med.name), h("small", {}, missing.length ? `No leaflet for ${missing.join(", ")}` : "We don't know what's in it")), icon("next"))))),
       !who.allergies.length && h("p", { class: "note" }, "No allergies are saved. ", h("a", { href: "#/people/" + who.id }, "Add them"), " so we can check for those too."),
-      h("p", { class: "hint" }, "Beta: a pharmacist hasn't reviewed this check yet. It compares the text of official US leaflets, and it doesn't know about food, alcohol, your kidneys, your age or pregnancy."),
+      h("p", { class: "hint" }, "This compares the text of official US leaflets, and it doesn't know about food, alcohol, your kidneys, your age or pregnancy."),
     ].filter(Boolean);
     box.replaceChildren(...parts);
     if (first) arrive(parts.slice(2));

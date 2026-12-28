@@ -16,23 +16,9 @@ You come home from hospital with a new list of medicines. It doesn't match the o
 
 It knows US and Indian names, and it works offline. There's no account. Your list stays on your device, so make a backup now and then.
 
-## Please read this first
-
-TLDRx is a **beta and no pharmacist has reviewed it yet**. It never tells you to start, stop or change a medicine. Your doctor and pharmacist have the last word.
-
-## How well does it work?
-
-All test papers and notes were made up, partly with AI help. None came from real patients.
-
-| Tested | Result |
-|---|---|
-| Reading papers: 43 medicines on 16 new papers, first try | 22 right, 20 asked the person to check, 0 wrong, 1 missed |
-| Leaflet warnings: 100 picked at random, read by hand | 7 quoted a sentence that didn't fit |
-| Checking summaries: 58 planted mistakes, first try | 49 caught, and 4 of 10 correct summaries wrongly questioned |
-
-Earlier sets of papers did find wrong readings, and I fixed the rules after each one. Real papers will be messier.
-
 It doesn't know every Indian brand. When it doesn't know one, it asks what the pack says is inside.
+
+TLDRx never tells you to start, stop or change a medicine. That's for your doctor and pharmacist.
 
 ## Run it
 
@@ -47,7 +33,7 @@ python -m http.server 8001 --directory web/dist
 
 Then open http://localhost:8001. With Node 22 or newer, `npm test` runs the tests.
 
-`tools/` builds the medicine data. `checks/` has the tests and the papers used for the scores.
+`tools/` builds the medicine data. `checks/` has the tests.
 
 ## Where the medicine data comes from
 

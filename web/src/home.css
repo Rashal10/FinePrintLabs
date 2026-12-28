@@ -11,7 +11,6 @@
 .home .open { background: var(--green); color: #10201a; padding-block: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; min-height: 100svh; gap: 1.6rem; }
 .home-top { display: flex; align-items: center; gap: .8rem; padding-top: .9rem; }
 .home-top .logo { font-size: 2.1rem; gap: .35rem; } .home-top .logo img { margin-left: -.45rem; }
-.beta { font-weight: 700; border: 2px solid; padding: 0 .4rem; line-height: 1.35; }
 .top-link { margin-left: auto; font-weight: 700; min-height: 2.83rem; display: inline-flex; align-items: center; }
 .home h1 { font-size: min(13.9vw, 20.5svh, 17rem); line-height: .82; margin-left: -.035em; text-wrap: nowrap; }
 .home h1 > span { display: block; }
@@ -72,18 +71,11 @@
 .words > p { max-width: 34rem; }
 
 /* the rest, as a sentence */
-.also { padding-top: 0 !important; }
+.also { padding-top: 0 !important; } .also .main { margin-top: clamp(2rem, 4vw, 3.4rem); text-decoration: none; }
 .home .also h2 { font-size: 1.35rem; font-stretch: 100%; line-height: 1.2; font-weight: 700; border-top: 2px solid; padding-top: .9rem; max-width: none; }
 .also p { margin-top: 1.6rem; font-size: clamp(2rem, 4.5vw, 4.4rem); line-height: 1.02; font-weight: 700; font-stretch: 75%; text-wrap: pretty; max-width: 24em; }
-.also a { text-decoration-thickness: .07em; text-underline-offset: .12em; text-decoration-color: var(--green); transition: background-color .15s; }
-@media (hover: hover) { .also a:hover { background: var(--yellow); color: #10201a; text-decoration-color: currentColor; } }
-
-/* limits, the way a leaflet lists them */
-.limits { background: var(--label); display: grid; gap: clamp(2rem, 4vw, 3.4rem); justify-items: start; }
-.limits dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 5vw, 5rem); width: 100%; margin: 0; }
-.limits dl > div { display: block; border-top: 2px solid var(--ink); padding: 1rem 0 2.2rem; }
-.limits dt { color: inherit; font-size: clamp(1.7rem, 2.5vw, 2.3rem); font-weight: 750; font-stretch: 75%; line-height: 1; margin-bottom: .6rem; }
-.limits dd { font-weight: 450; font-size: 1.2rem; max-width: 34rem; }
+.also p a { text-decoration-thickness: .07em; text-underline-offset: .12em; text-decoration-color: var(--green); transition: background-color .15s; }
+@media (hover: hover) { .also p a:hover { background: var(--yellow); color: #10201a; text-decoration-color: currentColor; } }
 
 /* the capsule at the bottom of the page */
 .foot { position: relative; background: #10201a; color: #fff; padding: clamp(4rem, 9vw, 8rem) var(--side) 0; overflow: clip; --high: clamp(8.5rem, 27vw, 27rem); }
@@ -106,7 +98,7 @@
 .foot :is(.shelf a):focus-visible { outline-color: #fff; }
 
 @media (max-width: 860px) {
-  .say, .under, .clash, .limits dl { grid-template-columns: minmax(0, 1fr); }
+  .say, .under, .clash { grid-template-columns: minmax(0, 1fr); }
   .meet { height: 78vw; }
   .meet .a { width: 78%; left: -20%; } .meet .b { width: 58%; right: 4%; bottom: -6%; }
 }

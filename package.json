@@ -3,6 +3,6 @@
   "type": "module",
   "scripts": {
     "build": "python web/build.py",
-    "test": "node --test checks/check.test.js checks/paper.test.js checks/privacy.test.js checks/safety.test.js checks/schedule.test.js checks/share.test.js"
+    "test": "node --test checks/*.test.js"
   }
 }

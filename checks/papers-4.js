@@ -1,4 +1,4 @@
-// The fourth set. First try: 22 right, 19 asked, 3 wrong, 5 missed.
+// More papers for the reader, fourth set.
 export const PAPERS = [
 ["US", `Cleveland Heights Family Medicine
 Medication Reconciliation 02/09/2027

@@ -1,4 +1,4 @@
-// Made-up notes written after the rules in web/check.js were frozen, in the shorter style doctors use.
+// Short notes in the style doctors use.
 // Each change turns a correct summary into a wrong one. They are tried one at a time.
 export const NOTES = [
   { note: "68M w/ CHF exacerbation. Diuresed well. Lasix increased from 20 mg to 40 mg PO BID. Lisinopril 10 mg daily, unchanged. Hold ibuprofen given CKD. K 4.1. F/u cardiology 1 week.",

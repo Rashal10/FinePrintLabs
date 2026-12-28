@@ -1,4 +1,4 @@
-// The fifth set, written after "certain only when every word is understood" and before running it. Its first score is the one in the README.
+// More papers for the reader, fifth set.
 export const PAPERS = [
 ["US", `Northside Hospital   Discharged 03/02/2027
 Your medicines:

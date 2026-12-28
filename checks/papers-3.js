@@ -1,4 +1,4 @@
-// The third set, written after "say so when a line has more in it than we can read" and before running it.
+// More papers for the reader, third set.
 export const PAPERS = [
 ["US", `Kaiser Permanente   Your medicine list   Jan 4, 2027
 Metoprolol Tartrate 50 mg Tab   Take 0.5 tablet by mouth 2 times daily

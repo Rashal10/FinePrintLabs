@@ -1,4 +1,4 @@
-// A second set, written after the rules were fixed with papers.js and before running them.
+// More papers for the reader, second set.
 export const PAPERS = [
 ["US", `MERCY GENERAL  Discharge Instructions   Printed 11/14/2026
 Medications to TAKE:

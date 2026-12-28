@@ -1,52 +1,73 @@
 # TLDRx
 
-**One wrong word can change a dose.**
+**Know what to take, what changed, and what to ask.**
 
 ### [tldrx-sigma.vercel.app](https://tldrx-sigma.vercel.app)
 
-[![TLDRx home page](web/share.png)](https://tldrx-sigma.vercel.app)
+[![TLDRx home page](web/src/share.png)](https://tldrx-sigma.vercel.app)
 
-A medical summary can read perfectly and still say 50 mg where the doctor wrote 5 mg. Hold the X-ray over a summary and see what the note really says, or change a word yourself and try to fool the checker.
+You come home from hospital with a new list of medicines. It doesn't match the old one, and nobody explained why. TLDRx reads the paper, shows what changed, and turns it into a daily plan for you or someone you look after.
 
-All the patients are made up. Everything runs in your browser, and nothing you type is sent or saved.
+- **Read a paper** from a photo, PDF, Word file or pasted text. You check every line before it's saved.
+- **See what changed:** new, changed, stopped, the same, or not mentioned.
+- **Today** is a blister pack. Press a pill when you've taken it.
+- **Safety check** for doubled ingredients, allergies and risky pairs, with the sentence from the official leaflet.
+- **Emergency card, doctor's page, diary, reminders** in your phone's calendar, and a list for each person in the family.
 
-## How good is the checker?
+It knows US and Indian names, and it works offline. There's no account. Your list stays on your device, so make a backup now and then.
 
-It uses fixed rules, not a model. I tested it once on 10 new made-up notes:
+## Please read this first
 
-- It caught **49 of 58** planted mistakes
-- It wrongly questioned **4 of 10** correct summaries
+TLDRx is a **beta and no pharmacist has reviewed it yet**. It never tells you to start, stop or change a medicine. Your doctor and pharmacist have the last word.
 
-The rules, notes and mistakes were written with AI help, and it has never been tried on real notes. **Don't use it for real patients.**
+## How well does it work?
+
+All test papers and notes were made up, partly with AI help. None came from real patients.
+
+| Tested | Result |
+|---|---|
+| Reading papers: 43 medicines on 16 new papers, first try | 22 right, 20 asked the person to check, 0 wrong, 1 missed |
+| Leaflet warnings: 100 picked at random, read by hand | 7 quoted a sentence that didn't fit |
+| Checking summaries: 58 planted mistakes, first try | 49 caught, and 4 of 10 correct summaries wrongly questioned |
+
+Earlier sets of papers did find wrong readings, and I fixed the rules after each one. Real papers will be messier.
+
+It doesn't know every Indian brand. When it doesn't know one, it asks what the pack says is inside.
 
 ## Run it
 
-There is nothing to build.
+You need Python 3.10 or newer.
 
 ```bash
 git clone -b tldrx https://github.com/Rashal10/FinePrintLabs.git
 cd FinePrintLabs
-python -m http.server 8001 --directory web
+python web/build.py
+python -m http.server 8001 --directory web/dist
 ```
 
-Then open http://localhost:8001. With Node 22 or newer, `npm test` runs the tests and `node checks/score.js` repeats the score above.
+Then open http://localhost:8001. With Node 22 or newer, `npm test` runs the tests.
+
+`tools/` builds the medicine data. `checks/` has the tests and the papers used for the scores.
+
+## Where the medicine data comes from
+
+- US names: [RxNorm](https://www.nlm.nih.gov/research/umls/rxnorm/), National Library of Medicine
+- Leaflets: [openFDA](https://open.fda.gov)
+- Indian brands: makers' own product pages and government lists, with links in `tools/india.json`
+
+This product uses publicly available data from the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product.
 
 ## The model
 
-The other folders hold the code to train a small open model (Qwen3 1.7B, with QLoRA) to write these summaries. It works on a tiny test model, but the real one **isn't trained yet**.
-
-You need Python 3.10 or newer, and an NVIDIA GPU for real training.
+The other folders hold code to train a small open model (Qwen3 1.7B) to write plain summaries of medical notes. The website doesn't use it, and it **isn't trained yet**.
 
 ```bash
 pip install -r requirements.txt
-python scripts/train.py --use_sample_data        # two made-up notes, repeated
-python scripts/train.py --use_asclepius          # open dataset, non-commercial licence
-python scripts/train.py --data_path NOTEEVENTS.csv   # MIMIC-III, needs PhysioNet access
-python scripts/evaluate.py --model_path outputs/final_model --test_data test.csv
+python scripts/train.py --use_sample_data    # two made-up notes, repeated
 python -m pytest tests
 ```
 
-Only gated models such as LLaMA 3 need a token: copy `.env.example` to `.env` and add yours.
+Real training needs an NVIDIA GPU.
 
 ---
 

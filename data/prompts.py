@@ -1,7 +1,5 @@
 """Build prompts with the model's own chat template, and make long notes fit."""
 
-from typing import Dict, List, Optional, Tuple
-
 SYSTEM_PROMPT = """You are a medical professional assistant specialized in summarizing clinical documentation. Your task is to create concise, accurate, and structured summaries from clinical notes.
 
 Guidelines:
@@ -28,14 +26,17 @@ Create a concise summary with the following sections where applicable:
 SHORTENED = "\n[... part of the note left out ...]\n"
 
 
-def _ids(tokenizer, text: str) -> List[int]:
+def _ids(tokenizer, text: str) -> list[int]:
     return tokenizer(text, add_special_tokens=False)["input_ids"]
 
 
-def prompt_ids(tokenizer, note: str) -> List[int]:
+def prompt_ids(tokenizer, note: str) -> list[int]:
     """The template already writes the start token, so the tokenizer must not add a second one."""
     text = tokenizer.apply_chat_template(
-        [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": USER_TEMPLATE.format(note=note)}],
+        [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": USER_TEMPLATE.format(note=note)},
+        ],
         tokenize=False,
         add_generation_prompt=True,
         enable_thinking=False,  # Qwen3 only; other templates ignore it
@@ -43,7 +44,7 @@ def prompt_ids(tokenizer, note: str) -> List[int]:
     return _ids(tokenizer, text)
 
 
-def fit_prompt(tokenizer, note: str, budget: int) -> Tuple[List[int], bool]:
+def fit_prompt(tokenizer, note: str, budget: int) -> tuple[list[int], bool]:
     """Prompt ids within the budget, and whether the note was shortened.
 
     Only the note is shortened, never the instructions. The middle goes first, because
@@ -56,7 +57,7 @@ def fit_prompt(tokenizer, note: str, budget: int) -> Tuple[List[int], bool]:
     keep = len(note_ids) - (len(ids) - budget) - len(_ids(tokenizer, SHORTENED))
     while keep > 0:
         head = tokenizer.decode(note_ids[: (keep + 1) // 2], skip_special_tokens=True)
-        tail = tokenizer.decode(note_ids[len(note_ids) - keep // 2:], skip_special_tokens=True)
+        tail = tokenizer.decode(note_ids[len(note_ids) - keep // 2 :], skip_special_tokens=True)
         ids = prompt_ids(tokenizer, head + SHORTENED + tail)
         if len(ids) <= budget:
             return ids, True
@@ -64,7 +65,7 @@ def fit_prompt(tokenizer, note: str, budget: int) -> Tuple[List[int], bool]:
     raise ValueError(f"The instructions alone do not fit in {budget} tokens. Raise the maximum length.")
 
 
-def encode_pair(tokenizer, note: str, summary: str, max_length: int) -> Optional[Dict]:
+def encode_pair(tokenizer, note: str, summary: str, max_length: int) -> dict | None:
     """Token ids and labels for one training example. Only the summary and the stop token are learned.
 
     Returns None when the summary itself leaves no room for a note.

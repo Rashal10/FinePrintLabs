@@ -3,8 +3,6 @@
 Neither measures clinical correctness. A summary with a wrong dose can still score well.
 """
 
-from typing import Dict, List
-
 import nltk
 import numpy as np
 from nltk.tokenize import word_tokenize
@@ -14,7 +12,7 @@ from rouge_score import rouge_scorer
 ROUGE_TYPES = ["rouge1", "rouge2", "rougeL"]
 
 
-def _check(predictions: List[str], references: List[str]) -> None:
+def _check(predictions: list[str], references: list[str]) -> None:
     if len(predictions) != len(references):
         raise ValueError(f"{len(predictions)} predictions but {len(references)} references")
     if not references:
@@ -32,7 +30,7 @@ def ensure_nltk_data():
             nltk.download(name, quiet=True)
 
 
-def compute_rouge(predictions: List[str], references: List[str]) -> Dict[str, float]:
+def compute_rouge(predictions: list[str], references: list[str]) -> dict[str, float]:
     """ROUGE-1, ROUGE-2 and ROUGE-L, from 0 to 100. A blank prediction scores 0."""
     _check(predictions, references)
     scorer = rouge_scorer.RougeScorer(ROUGE_TYPES, use_stemmer=True)
@@ -45,7 +43,7 @@ def compute_rouge(predictions: List[str], references: List[str]) -> Dict[str, fl
     return out
 
 
-def compute_meteor(predictions: List[str], references: List[str]) -> Dict[str, float]:
+def compute_meteor(predictions: list[str], references: list[str]) -> dict[str, float]:
     """METEOR, from 0 to 100. A blank prediction scores 0."""
     _check(predictions, references)
     ensure_nltk_data()
@@ -56,7 +54,7 @@ def compute_meteor(predictions: List[str], references: List[str]) -> Dict[str, f
     return {"meteor": float(np.mean(scores)) * 100, "meteor_std": float(np.std(scores)) * 100}
 
 
-def compute_all_metrics(predictions: List[str], references: List[str]) -> Dict[str, float]:
+def compute_all_metrics(predictions: list[str], references: list[str]) -> dict[str, float]:
     return {
         "samples": len(references),
         "blank_predictions": sum(not p.strip() for p in predictions),
@@ -65,17 +63,15 @@ def compute_all_metrics(predictions: List[str], references: List[str]) -> Dict[s
     }
 
 
-def format_metrics_report(metrics: Dict[str, float]) -> str:
-    return "\n".join([
-        "=" * 50,
-        "EVALUATION METRICS REPORT",
-        "=" * 50,
-        f"Samples:           {metrics['samples']}",
-        f"Blank outputs:     {metrics['blank_predictions']}",
-        f"ROUGE-1 F1:        {metrics['rouge1_f1']:.2f}",
-        f"ROUGE-2 F1:        {metrics['rouge2_f1']:.2f}",
-        f"ROUGE-L F1:        {metrics['rougeL_f1']:.2f}",
-        f"METEOR:            {metrics['meteor']:.2f}",
-        "These scores do not measure clinical correctness.",
-        "=" * 50,
-    ])
+def format_metrics_report(metrics: dict[str, float]) -> str:
+    return "\n".join(
+        [
+            f"Samples:           {metrics['samples']}",
+            f"Blank outputs:     {metrics['blank_predictions']}",
+            f"ROUGE-1 F1:        {metrics['rouge1_f1']:.2f}",
+            f"ROUGE-2 F1:        {metrics['rouge2_f1']:.2f}",
+            f"ROUGE-L F1:        {metrics['rougeL_f1']:.2f}",
+            f"METEOR:            {metrics['meteor']:.2f}",
+            "These scores do not measure clinical correctness.",
+        ]
+    )

@@ -1,45 +1,44 @@
 """Training configuration for clinical notes summarizer."""
 
 from dataclasses import dataclass, replace
-from typing import Optional
 
 
 @dataclass
 class TrainingConfig:
     """Training hyperparameters, chosen to limit GPU memory use."""
-    
+
     output_dir: str = "outputs/"
     num_train_epochs: int = 3
     per_device_train_batch_size: int = 2
     per_device_eval_batch_size: int = 2
     gradient_accumulation_steps: int = 8  # effective batch = 16
-    
+
     learning_rate: float = 2e-4
     weight_decay: float = 0.01
     warmup_ratio: float = 0.03
     lr_scheduler_type: str = "cosine"
-    
+
     max_seq_length: int = 1024
-    
+
     logging_steps: int = 10
     save_steps: int = 100
     save_total_limit: int = 3
     eval_steps: int = 100
     evaluation_strategy: str = "steps"
-    
+
     fp16: bool = False
     bf16: bool = True
-    
+
     gradient_checkpointing: bool = True
     optim: str = "paged_adamw_32bit"
-    
-    max_samples: Optional[int] = None
+
+    max_samples: int | None = None
     train_split: float = 0.9
     seed: int = 42
-    
+
     report_to: str = "none"
-    run_name: Optional[str] = None
-    
+    run_name: str | None = None
+
     def to_dict(self) -> dict:
         return {
             "output_dir": self.output_dir,

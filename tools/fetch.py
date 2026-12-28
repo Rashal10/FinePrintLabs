@@ -21,9 +21,32 @@ from pathlib import Path
 CACHE = Path(__file__).resolve().parent / ".cache"
 NAMES = "https://rxnav.nlm.nih.gov/REST/Prescribe/allconcepts.json?tty="
 LABEL = "https://api.fda.gov/drug/label.json?"
-KEEP = ("boxed_warning", "indications_and_usage", "purpose", "contraindications", "warnings", "warnings_and_cautions", "do_not_use", "ask_doctor", "ask_doctor_or_pharmacist", "stop_use",
-        "when_using", "pregnancy_or_breast_feeding", "drug_interactions", "adverse_reactions", "information_for_patients", "spl_medguide", "spl_patient_package_insert", "spl_unclassified_section", "how_supplied",
-        "storage_and_handling", "dosage_and_administration", "overdosage", "set_id", "effective_time")
+KEEP = (
+    "boxed_warning",
+    "indications_and_usage",
+    "purpose",
+    "contraindications",
+    "warnings",
+    "warnings_and_cautions",
+    "do_not_use",
+    "ask_doctor",
+    "ask_doctor_or_pharmacist",
+    "stop_use",
+    "when_using",
+    "pregnancy_or_breast_feeding",
+    "drug_interactions",
+    "adverse_reactions",
+    "information_for_patients",
+    "spl_medguide",
+    "spl_patient_package_insert",
+    "spl_unclassified_section",
+    "how_supplied",
+    "storage_and_handling",
+    "dosage_and_administration",
+    "overdosage",
+    "set_id",
+    "effective_time",
+)
 
 
 def get(url: str, tries: int = 5) -> bytes | None:
@@ -68,13 +91,25 @@ def save(path: Path, raw: bytes | None):
     out = []
     for r in json.loads(raw)["results"] if raw else []:
         fda = r.get("openfda", {})
-        out.append({k: r[k] for k in KEEP if k in r} | {"generic": fda.get("generic_name", []), "brand": fda.get("brand_name", [])[:3], "substance": fda.get("substance_name", []),
-                                                         "route": fda.get("route", []), "maker": fda.get("manufacturer_name", [])[:1], "class": fda.get("pharm_class_epc", [])})
+        out.append(
+            {k: r[k] for k in KEEP if k in r}
+            | {
+                "generic": fda.get("generic_name", []),
+                "brand": fda.get("brand_name", [])[:3],
+                "substance": fda.get("substance_name", []),
+                "route": fda.get("route", []),
+                "maker": fda.get("manufacturer_name", [])[:1],
+                "class": fda.get("pharm_class_epc", []),
+            }
+        )
     path.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
 
 
-MAKERS = {"sun": "https://sunpharma.com/india-products/", "intas": "https://www.intaspharma.com/products/", "mankind": "https://www.mankindpharma.com/products/all-products/"} | {
-    f"abbott-{c}": f"https://www.abbott.in/products/{c}.html" for c in "abcdefghijklmnopqrstuvwxyz"}
+MAKERS = {
+    "sun": "https://sunpharma.com/india-products/",
+    "intas": "https://www.intaspharma.com/products/",
+    "mankind": "https://www.mankindpharma.com/products/all-products/",
+} | {f"abbott-{c}": f"https://www.abbott.in/products/{c}.html" for c in "abcdefghijklmnopqrstuvwxyz"}
 
 
 def makers():
@@ -83,7 +118,11 @@ def makers():
     for name, url in MAKERS.items():
         path = CACHE / "brands" / f"{name}.html"
         if not path.exists():
-            path.write_bytes(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read())
+            path.write_bytes(
+                urllib.request.urlopen(
+                    urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60
+                ).read()
+            )
 
 
 def cipla():
@@ -93,7 +132,9 @@ def cipla():
         return
 
     def read(url):
-        request = urllib.request.Request(urllib.parse.quote(html.unescape(url), safe=":/%&?="), headers={"User-Agent": "Mozilla/5.0"})
+        request = urllib.request.Request(
+            urllib.parse.quote(html.unescape(url), safe=":/%&?="), headers={"User-Agent": "Mozilla/5.0"}
+        )
         return urllib.request.urlopen(request, timeout=30).read().decode("utf-8", "ignore")
 
     def product(url):
@@ -101,11 +142,20 @@ def cipla():
             page = read(url)
         except OSError:
             return
-        found = [re.search(pattern, page) for pattern in (r'<div class="prod-info"><h1>(.*?)</h1>', r'class="prod-molecule">(.*?)</div>')]
+        found = [
+            re.search(pattern, page)
+            for pattern in (r'<div class="prod-info"><h1>(.*?)</h1>', r'class="prod-molecule">(.*?)</div>')
+        ]
         if all(found):
             pages[url] = [html.unescape(re.sub(r"<[^>]+>", " ", m[1])).strip() for m in found]
 
-    urls = sorted({u for u in re.findall(r"<loc>([^<]+)", read("https://www.ciplamed.com/sitemap-pages.xml")) if "/product-index/" in u})
+    urls = sorted(
+        {
+            u
+            for u in re.findall(r"<loc>([^<]+)", read("https://www.ciplamed.com/sitemap-pages.xml"))
+            if "/product-index/" in u
+        }
+    )
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(product, urls))
     path.write_text(json.dumps(pages, ensure_ascii=False), encoding="utf-8")
@@ -114,12 +164,26 @@ def cipla():
 def missing():
     """Medicines named in our groups and in the experts' list that are too rare for the common list."""
     here = CACHE.parent
-    wanted = {w for g in json.loads((here / "groups.json").read_text(encoding="utf-8")).values() for w in re.split(r"[ |]", g["in"])}
+    wanted = {
+        w
+        for g in json.loads((here / "groups.json").read_text(encoding="utf-8")).values()
+        for w in re.split(r"[ |]", g["in"])
+    }
     serious = json.loads((here / "serious.json").read_text(encoding="utf-8"))
-    wanted |= {w for side in [*serious["sets"].values(), *(x for pair in serious["pairs"] for x in pair)] for w in side.split() if w[0] != "@"}
+    wanted |= {
+        w
+        for side in [*serious["sets"].values(), *(x for pair in serious["pairs"] for x in pair)]
+        for w in side.split()
+        if w[0] != "@"
+    }
     have = {p.name.split("-", 1)[1] for p in (CACHE / "labels").glob("*.json")}
     for name in sorted(w for w in wanted if len(w) > 5 and not any(h.startswith(slug(w)) for h in have)):
-        raw = get(LABEL + urllib.parse.urlencode({"search": f'openfda.generic_name:"{name}"', "sort": "effective_time:desc", "limit": 3}))
+        raw = get(
+            LABEL
+            + urllib.parse.urlencode(
+                {"search": f'openfda.generic_name:"{name}"', "sort": "effective_time:desc", "limit": 3}
+            )
+        )
         save(CACHE / "labels" / f"rx-{slug(name)}.json", raw)
         print("extra", name, bool(raw), flush=True)
         time.sleep(0.4)
@@ -135,7 +199,13 @@ def main():
     known = {c["name"].lower() for c in cached("rx-IN.json", "")["minConceptGroup"]["minConcept"]}
     jobs = []
     for kind, product, most in (("rx", "HUMAN PRESCRIPTION DRUG", 1000), ("otc", "HUMAN OTC DRUG", 300)):
-        query = urllib.parse.urlencode({"search": f'openfda.product_type.exact:"{product}"', "count": "openfda.generic_name.exact", "limit": 1000})
+        query = urllib.parse.urlencode(
+            {
+                "search": f'openfda.product_type.exact:"{product}"',
+                "count": "openfda.generic_name.exact",
+                "limit": 1000,
+            }
+        )
         for row in cached(f"generic-{kind}.json", LABEL + query)["results"][:most]:
             words = re.sub(r"[^a-z0-9 -]", " ", row["term"].lower()).split()
             if "and" in words or "," in row["term"] or row["count"] < 3:

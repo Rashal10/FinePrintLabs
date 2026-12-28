@@ -26,7 +26,9 @@ def parse_args():
     data = parser.add_mutually_exclusive_group(required=True)
     data.add_argument("--test_data", type=str, help='CSV file with "text" and "summary" columns')
     data.add_argument("--use_sample_data", action="store_true", help="Use synthetic sample data for testing")
-    parser.add_argument("--output_dir", type=str, default="results/", help="Directory to save evaluation results")
+    parser.add_argument(
+        "--output_dir", type=str, default="results/", help="Directory to save evaluation results"
+    )
     parser.add_argument("--max_samples", type=int, default=None, help="Maximum number of samples to evaluate")
     return parser.parse_args()
 
@@ -34,11 +36,15 @@ def parse_args():
 def main():
     load_dotenv()
     args = parse_args()
-    test_data = create_sample_data(args.max_samples or 20) if args.use_sample_data else pd.read_csv(args.test_data)
+    test_data = (
+        create_sample_data(args.max_samples or 20) if args.use_sample_data else pd.read_csv(args.test_data)
+    )
     model_config = get_model_config("default")
     model_config.model_name = args.model_name or model_config.model_name
 
-    metrics, results = evaluate_model(args.model_path, test_data, args.output_dir, args.max_samples, model_config)
+    metrics, results = evaluate_model(
+        args.model_path, test_data, args.output_dir, args.max_samples, model_config
+    )
     print("\n" + format_metrics_report(metrics))
     for i, row in results.head(3).iterrows():
         print(f"\n--- Sample {i + 1} ---")

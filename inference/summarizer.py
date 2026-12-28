@@ -2,7 +2,6 @@
 
 import logging
 import os
-from typing import Optional
 
 import torch
 
@@ -17,7 +16,7 @@ logger = logging.getLogger(__name__)
 class ClinicalSummarizer:
     """Loads a base model with trained adapters and summarizes notes."""
 
-    def __init__(self, model_path: str, model_config: Optional[ModelConfig] = None):
+    def __init__(self, model_path: str, model_config: ModelConfig | None = None):
         self.model_path = model_path
         self.model_config = model_config or get_model_config("default")
         self.preprocessor = ClinicalTextPreprocessor()
@@ -28,16 +27,22 @@ class ClinicalSummarizer:
     def load(self):
         if self.model is None:
             self.model, self.tokenizer = load_model_for_inference(
-                model_path=self.model_path, config=self.model_config, token=os.getenv("HF_TOKEN"),
+                model_path=self.model_path,
+                config=self.model_config,
+                token=os.getenv("HF_TOKEN"),
             )
 
-    def summarize(self, note: str, max_new_tokens: Optional[int] = None) -> str:
+    def summarize(self, note: str, max_new_tokens: int | None = None) -> str:
         """The same note always gives the same summary."""
         self.load()
-        ids, shortened = fit_prompt(self.tokenizer, self.preprocessor.preprocess(note), self.model_config.max_input_tokens)
+        ids, shortened = fit_prompt(
+            self.tokenizer, self.preprocessor.preprocess(note), self.model_config.max_input_tokens
+        )
         if shortened:
             self.n_shortened += 1
-            logger.warning(f"Note shortened to fit {self.model_config.max_input_tokens} tokens; the summary may miss facts.")
+            logger.warning(
+                f"Note shortened to fit {self.model_config.max_input_tokens} tokens; the summary may miss facts."
+            )
         input_ids = torch.tensor([ids], device=self.model.device)
         with torch.no_grad():
             # No sampling and no repetition penalty: both can alter numbers that must be repeated exactly.
@@ -54,4 +59,4 @@ class ClinicalSummarizer:
                 pad_token_id=self.tokenizer.pad_token_id,
                 eos_token_id=self.tokenizer.eos_token_id,
             )
-        return self.tokenizer.decode(output[0][len(ids):], skip_special_tokens=True).strip()
+        return self.tokenizer.decode(output[0][len(ids) :], skip_special_tokens=True).strip()

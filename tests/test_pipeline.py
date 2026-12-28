@@ -58,10 +58,18 @@ def tiny_model(tokenizer):
     from model.peft_config import get_lora_config
 
     torch.manual_seed(0)
-    model = Qwen3ForCausalLM(Qwen3Config(
-        vocab_size=len(tokenizer), hidden_size=16, intermediate_size=32, num_hidden_layers=1,
-        num_attention_heads=2, num_key_value_heads=2, head_dim=8, max_position_embeddings=4096,
-    ))
+    model = Qwen3ForCausalLM(
+        Qwen3Config(
+            vocab_size=len(tokenizer),
+            hidden_size=16,
+            intermediate_size=32,
+            num_hidden_layers=1,
+            num_attention_heads=2,
+            num_key_value_heads=2,
+            head_dim=8,
+            max_position_embeddings=4096,
+        )
+    )
     # peft only does this itself for models that are loaded in 4-bit
     model.enable_input_require_grads()
     return get_peft_model(prepare_model_for_kbit_training(model), get_lora_config())
@@ -103,7 +111,9 @@ def test_the_same_note_gives_the_same_summary(tiny_model, tokenizer, monkeypatch
     seen = {}
     original = tiny_model.generate
     monkeypatch.setattr(tiny_model, "generate", lambda **kw: seen.update(kw) or original(**kw))
-    monkeypatch.setattr(summarizer_module, "load_model_for_inference", lambda **kwargs: (tiny_model, tokenizer))
+    monkeypatch.setattr(
+        summarizer_module, "load_model_for_inference", lambda **kwargs: (tiny_model, tokenizer)
+    )
     summarizer = summarizer_module.ClinicalSummarizer("unused")
     results = {summarizer.summarize("Chest pain.", max_new_tokens=12) for _ in range(3)}
     assert len(results) == 1

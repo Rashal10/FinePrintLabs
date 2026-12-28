@@ -3,7 +3,6 @@
 import json
 import logging
 from pathlib import Path
-from typing import Dict, Optional, Tuple
 
 import pandas as pd
 from tqdm import tqdm
@@ -20,9 +19,9 @@ def evaluate_model(
     model_path: str,
     test_data: pd.DataFrame,
     output_dir: str = "results/",
-    max_samples: Optional[int] = None,
-    model_config: Optional[ModelConfig] = None,
-) -> Tuple[Dict, pd.DataFrame]:
+    max_samples: int | None = None,
+    model_config: ModelConfig | None = None,
+) -> tuple[dict, pd.DataFrame]:
     """Summarize each note exactly as at inference time, score the results and save them."""
     if max_samples and len(test_data) > max_samples:
         test_data = test_data.sample(n=max_samples, random_state=42)
@@ -33,11 +32,13 @@ def evaluate_model(
     metrics = compute_all_metrics(predictions, references)
     metrics["notes_shortened"] = summarizer.n_shortened
 
-    results = pd.DataFrame({
-        "clinical_note": test_data["text"].tolist(),
-        "reference_summary": references,
-        "generated_summary": predictions,
-    })
+    results = pd.DataFrame(
+        {
+            "clinical_note": test_data["text"].tolist(),
+            "reference_summary": references,
+            "generated_summary": predictions,
+        }
+    )
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     (output / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")

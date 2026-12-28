@@ -1,7 +1,6 @@
 """Loading note and summary pairs, and turning them into training examples."""
 
 import logging
-from typing import Optional, Tuple
 
 import pandas as pd
 from datasets import Dataset
@@ -12,21 +11,27 @@ from .prompts import encode_pair
 logger = logging.getLogger(__name__)
 
 # What the author of a discharge note wrote about the whole stay.
-TARGET_SECTIONS = ["hospital course", "assessment and plan", "assessment", "discharge diagnosis", "discharge condition"]
+TARGET_SECTIONS = [
+    "hospital course",
+    "assessment and plan",
+    "assessment",
+    "discharge diagnosis",
+    "discharge condition",
+]
 MIN_NOTE, MIN_SUMMARY = 200, 50  # characters
 
 
 def load_mimic_data(
     data_path: str,
     note_category: str = "Discharge summary",
-    max_samples: Optional[int] = None,
-    sample_frac: Optional[float] = None,
+    max_samples: int | None = None,
+    sample_frac: float | None = None,
 ) -> pd.DataFrame:
     """Load MIMIC-III NOTEEVENTS data."""
     logger.info(f"Loading MIMIC-III data from {data_path}")
-    
+
     columns_to_use = ["ROW_ID", "SUBJECT_ID", "HADM_ID", "CHARTDATE", "CATEGORY", "TEXT"]
-    
+
     try:
         df = pd.read_csv(
             data_path,
@@ -37,22 +42,22 @@ def load_mimic_data(
     except Exception as e:
         logger.error(f"Error reading MIMIC data: {e}")
         raise
-    
+
     logger.info(f"Loaded {len(df)} total notes")
-    
+
     if note_category:
         df = df[df["CATEGORY"] == note_category].copy()
         logger.info(f"Filtered to {len(df)} {note_category} notes")
-    
+
     df = df.dropna(subset=["TEXT"])
-    
+
     if max_samples and len(df) > max_samples:
         df = df.sample(n=max_samples, random_state=42)
         logger.info(f"Sampled {max_samples} notes")
     elif sample_frac:
         df = df.sample(frac=sample_frac, random_state=42)
-        logger.info(f"Sampled {len(df)} notes ({sample_frac*100:.1f}%)")
-    
+        logger.info(f"Sampled {len(df)} notes ({sample_frac * 100:.1f}%)")
+
     return df
 
 
@@ -77,7 +82,7 @@ def create_train_val_split(
     df: pd.DataFrame,
     train_ratio: float = 0.9,
     seed: int = 42,
-) -> Tuple[pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Split by patient, so no patient (or repeated note) is in both sets."""
     groups = df["text"].astype(str)
     if "patient_id" in df:
@@ -97,8 +102,10 @@ def tokenize_pairs(df: pd.DataFrame, tokenizer, max_length: int) -> Dataset:
     encoded = [encode_pair(tokenizer, t, s, max_length) for t, s in zip(df["text"], df["summary"])]
     kept = [e for e in encoded if e is not None]
     shortened = sum(e.pop("shortened") for e in kept)
-    logger.info(f"{len(kept)} of {len(df)} examples ready. Notes shortened to fit {max_length} tokens: {shortened}. "
-                f"Left out because the summary is too long: {len(df) - len(kept)}.")
+    logger.info(
+        f"{len(kept)} of {len(df)} examples ready. Notes shortened to fit {max_length} tokens: {shortened}. "
+        f"Left out because the summary is too long: {len(df) - len(kept)}."
+    )
     if not kept:
         raise ValueError(f"No example fits in {max_length} tokens. Raise --max_seq_length.")
     return Dataset.from_list(kept)
@@ -182,15 +189,15 @@ def create_sample_data(num_samples: int = 100) -> pd.DataFrame:
             """,
         },
     ]
-    
+
     data = []
     for i in range(num_samples):
         data.append(sample_notes[i % len(sample_notes)].copy())
-    
+
     return pd.DataFrame(data)
 
 
-def load_asclepius_dataset(max_samples: Optional[int] = None, split: str = "train") -> pd.DataFrame:
+def load_asclepius_dataset(max_samples: int | None = None, split: str = "train") -> pd.DataFrame:
     """Load the written summaries in Asclepius Synthetic Clinical Notes (no credentials needed, non-commercial licence)."""
     from datasets import load_dataset
 
@@ -201,12 +208,16 @@ def load_asclepius_dataset(max_samples: Optional[int] = None, split: str = "trai
         dataset = dataset.shuffle(seed=42).select(range(max_samples))
 
     preprocessor = ClinicalTextPreprocessor()
-    df = pd.DataFrame({
-        "text": [preprocessor.preprocess(n) for n in dataset["note"]],
-        "summary": [preprocessor.preprocess(a) for a in dataset["answer"]],
-        "patient_id": list(dataset["patient_id"]),
-    })
-    df = df[(df["text"].str.len() > MIN_NOTE) & (df["summary"].str.len() > MIN_SUMMARY)].reset_index(drop=True)
+    df = pd.DataFrame(
+        {
+            "text": [preprocessor.preprocess(n) for n in dataset["note"]],
+            "summary": [preprocessor.preprocess(a) for a in dataset["answer"]],
+            "patient_id": list(dataset["patient_id"]),
+        }
+    )
+    df = df[(df["text"].str.len() > MIN_NOTE) & (df["summary"].str.len() > MIN_SUMMARY)].reset_index(
+        drop=True
+    )
     if df.empty:
         raise ValueError("No summarization examples were found in Asclepius.")
     logger.info(f"Loaded {len(df)} pairs from Asclepius")
